@@ -179,7 +179,7 @@ function SlideToConfirm({ amount, onConfirm }: { amount: string; onConfirm: () =
     if (!dragging.current) return
     dragging.current = false
     const limit = maxX()
-    if (limit > 0 && x >= limit - 6) {
+    if (limit > 0 && x >= limit * 0.9) {
       setDone(true)
       setX(limit)
       onConfirm()

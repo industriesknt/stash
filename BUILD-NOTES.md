@@ -1,3 +1,9 @@
+## v0.1.0.1 - first look on a phone viewport
+
+- The goal name and its frequency were running together on one line ("HolidayDaily payment"). Each now sits on its own line.
+- The slide to confirm needed a drag right to the last pixel of the track before it counted. It now confirms at 90% of the track, which is what the gesture should feel like.
+- Nothing else changed.
+
 # stash. build notes
 
 ## v0.1.0.0 - foundation

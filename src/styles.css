@@ -62,8 +62,8 @@ input:focus, select:focus { outline: none; border-color: var(--border-selected);
 .goal-card.done { opacity: 0.55; }
 .goal-icon { width: 40px; height: 40px; border-radius: 12px; background: var(--surface-2); display: grid; place-items: center; flex: none; color: var(--accent); }
 .goal-main { flex: 1; min-width: 0; }
-.goal-name { font-size: 16px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
-.goal-meta { color: var(--muted); font-size: 13px; margin-top: 2px; }
+.goal-name { display: block; font-size: 16px; font-weight: 550; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.goal-meta { display: block; color: var(--muted); font-size: 13px; margin-top: 2px; }
 .goal-amount { font-size: 17px; font-weight: 600; color: var(--amount); flex: none; }
 .goal-amount.muted { color: var(--muted); }
 
