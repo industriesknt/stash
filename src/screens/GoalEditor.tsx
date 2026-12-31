@@ -8,11 +8,14 @@ import { GoalGlyph } from '../components/icons'
 import { useEffect } from 'react'
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
-const today = () => new Date().toISOString().slice(0, 10)
+// Local dates, not UTC: at 2am in Brisbane a UTC date is still yesterday.
+const localDate = (d: Date) =>
+  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+const today = () => localDate(new Date())
 const addDays = (d: string, n: number) => {
   const x = new Date(d + 'T00:00:00')
   x.setDate(x.getDate() + n)
-  return x.toISOString().slice(0, 10)
+  return localDate(x)
 }
 const SUGGESTIONS = [
   { name: 'Annual savings', icon: 'target', days: 365 },

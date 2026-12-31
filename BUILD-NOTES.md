@@ -1,3 +1,8 @@
+## v0.1.1.1 - dates in his own time zone
+
+- A new goal was defaulting to yesterday's date for anyone opening it between midnight and 10am, because the date was being taken from UTC. Dates are now the local ones.
+- Nothing else changed.
+
 ## v0.1.1.0 - creating and editing goals
 
 - Goals can be created, edited and deleted. Name, icon, target, start and finish dates, daily or weekly with a payment day, and a minimum and maximum random amount.
