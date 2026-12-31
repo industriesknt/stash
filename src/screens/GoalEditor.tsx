@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { useNavigate, useParams } from 'react-router-dom'
+import { useNavigate, useParams, useSearchParams } from 'react-router-dom'
 import {
   ICONS, createGoal, deleteGoal, expectedAverage, listGoals, money, recommendedRange,
   scheduledPayments, updateGoal, type Goal,
@@ -27,6 +27,8 @@ const SUGGESTIONS = [
 
 export default function GoalEditor() {
   const { id } = useParams()
+  const [params] = useSearchParams()
+  const from = params.get('from')
   const nav = useNavigate()
   const [existing, setExisting] = useState<Goal | null>(null)
   const [name, setName] = useState('')
@@ -42,17 +44,18 @@ export default function GoalEditor() {
   const [error, setError] = useState('')
 
   useEffect(() => {
-    if (!id) return
+    const source = id ?? from
+    if (!source) return
     void listGoals().then((gs) => {
-      const g = gs.find((x) => x.id === id)
+      const g = gs.find((x) => x.id === source)
       if (!g) return
-      setExisting(g)
+      if (id) setExisting(g)
       setName(g.name); setIcon(g.icon); setTarget(String(g.target_cents / 100))
       setStart(g.start_date); setEnd(g.target_date); setFreq(g.frequency)
       setPayDay(g.pay_day ?? new Date().getDay())
       setMin(String(g.min_cents / 100)); setMax(String(g.max_cents / 100))
     })
-  }, [id])
+  }, [id, from])
 
   const targetCents = Math.max(0, Math.round(Number(target || 0) * 100))
   const opportunities = useMemo(() => scheduledPayments(start, end, freq, freq === 'weekly' ? payDay : null), [start, end, freq, payDay])

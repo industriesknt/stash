@@ -5,6 +5,7 @@ import { supabase } from './lib/api'
 import Home from './screens/Home'
 import Goals from './screens/Goals'
 import GoalEditor from './screens/GoalEditor'
+import GoalReveal from './screens/GoalReveal'
 import Activity from './screens/Activity'
 import Settings from './screens/Settings'
 import SignIn from './screens/SignIn'
@@ -33,6 +34,7 @@ export default function App() {
         <Route path="/goals" element={<Goals />} />
         <Route path="/goals/new" element={<GoalEditor />} />
         <Route path="/goals/:id" element={<GoalEditor />} />
+        <Route path="/goals/:id/reveal" element={<GoalReveal />} />
         <Route path="/activity" element={<Activity />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />

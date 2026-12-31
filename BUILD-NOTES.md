@@ -1,3 +1,12 @@
+## v0.1.3.0 - the reveal
+
+- When a goal reaches its reveal date, the Goals list offers "Reveal your total". The screen shows the goal, the target, what was actually confirmed, the difference, payments completed and missed, and the length of the goal.
+- The total fades up rather than appearing, and the phone gives one short tap when it lands.
+- Under target is written neutrally: random amounts do not always land on the number, and the money is real either way. It never calls a goal a failure.
+- The total is labelled as the sum of transfers he confirmed, not a bank balance and not verified against his account.
+- From there he can archive the goal, or start another one with the same settings.
+- The reveal is refused by the database before the reveal date, not just hidden by the screen.
+
 ## v0.1.2.0 - Activity
 
 - Activity lists every payment in order: the date, the goal, daily or weekly, and whether it was transferred, missed or is still pending. Subtle green ticks for transferred, muted markers for missed.

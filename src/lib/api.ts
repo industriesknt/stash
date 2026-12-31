@@ -208,3 +208,8 @@ export function streaks(rows: ActivityRow[]): { current: number; longest: number
   }
   return { current, longest }
 }
+
+export async function archiveGoal(id: string): Promise<void> {
+  const { error } = await supabase.from('goals').update({ status: 'archived' }).eq('id', id)
+  if (error) throw error
+}

@@ -47,6 +47,11 @@ export default function Goals() {
           <div className="goal-meta">
             Target {money(g.target_cents)} · {fmt(g.start_date)} to {fmt(g.target_date)} · reveal {fmt(g.reveal_date)}
           </div>
+          {new Date(g.reveal_date + 'T23:59:59') <= new Date() && (
+            <Link to={`/goals/${g.id}/reveal`} className="link" style={{ display: 'inline-block', marginTop: 10 }}>
+              Reveal your total
+            </Link>
+          )}
         </Link>
       ))}
       {!loading && goals.length > 0 && (
