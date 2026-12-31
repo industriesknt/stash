@@ -1,3 +1,9 @@
+## v0.1.4.0 - pause and resume, settings that matter
+
+- A goal can be paused and resumed from its edit screen. Pausing stops new amounts being generated and leaves every confirmed payment exactly where it is; resuming starts again from the next payment period, never regenerating the current one.
+- Settings now has the reminder time, the currency, the time zone, and a way to delete all data (two confirmations, and it is the goals that go, which takes their payments with them).
+- Settings says plainly that reminders only appear while the app is open, because phone notifications would need a push service.
+
 ## v0.1.3.1 - reveal polish
 
 - A long goal name was colliding with the Back link on the reveal screen. The name now shortens with an ellipsis instead of running into it.

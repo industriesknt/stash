@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { loadSettings, saveSettings, supabase, type Settings as S } from '../lib/api'
+import { deleteAllData, loadSettings, saveSettings, supabase, type Settings as S } from '../lib/api'
 import { APP_VERSION } from '../lib/version'
 
 export default function Settings() {
@@ -36,10 +36,30 @@ export default function Settings() {
             {s?.haptics ?? true ? 'On' : 'Off'}
           </button>
         </div>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
+          <span>Reminder time</span>
+          <input
+            type="time"
+            value={(s?.reminder_time ?? '19:00').slice(0, 5)}
+            onChange={(e) => void patch({ reminder_time: e.target.value })}
+            style={{ width: 120, padding: '8px 10px' }}
+          />
+        </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginBottom: 14 }}>
           <span>Currency</span>
           <span className="muted">{s?.currency ?? 'AUD'}</span>
         </div>
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+          <span>Time zone</span>
+          <span className="muted">{s?.timezone ?? 'Australia/Brisbane'}</span>
+        </div>
+      </div>
+
+      <div className="card" style={{ marginBottom: 14 }}>
+        <p className="muted" style={{ margin: '0 0 12px', fontSize: 13 }}>
+          Reminders only appear while the app is open. Your phone's own notifications need a push
+          service, which stash. does not have.
+        </p>
       </div>
 
       <div className="card" style={{ marginBottom: 14 }}>
@@ -49,7 +69,21 @@ export default function Settings() {
         </p>
       </div>
 
-      <button className="btn ghost" onClick={() => void supabase.auth.signOut()}>Sign out</button>
+      <div style={{ display: 'grid', gap: 10 }}>
+        <button className="btn ghost" onClick={() => void supabase.auth.signOut()}>Sign out</button>
+        <button
+          className="btn ghost"
+          style={{ color: 'var(--muted)' }}
+          onClick={async () => {
+            if (!window.confirm('Delete every goal and every payment record? This cannot be undone.')) return
+            if (!window.confirm('Really delete everything? Your confirmed payment history goes too.')) return
+            await deleteAllData()
+            window.location.hash = '#/'
+          }}
+        >
+          Delete all my data
+        </button>
+      </div>
       <p className="version">v{APP_VERSION}</p>
     </div>
   )

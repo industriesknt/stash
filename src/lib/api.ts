@@ -213,3 +213,13 @@ export async function archiveGoal(id: string): Promise<void> {
   const { error } = await supabase.from('goals').update({ status: 'archived' }).eq('id', id)
   if (error) throw error
 }
+
+// Deleting goals cascades to their payments in the database, so this is the one
+// honest way to wipe everything without leaving orphan rows.
+export async function deleteAllData(): Promise<void> {
+  const { data: userData } = await supabase.auth.getUser()
+  const user_id = userData.user?.id
+  if (!user_id) throw new Error('not signed in')
+  const { error } = await supabase.from('goals').delete().eq('user_id', user_id)
+  if (error) throw error
+}

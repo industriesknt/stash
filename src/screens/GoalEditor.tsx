@@ -227,16 +227,28 @@ export default function GoalEditor() {
         </button>
 
         {existing && (
-          <button
-            className="btn ghost"
-            onClick={async () => {
-              if (!window.confirm(`Delete ${existing.name}? Its confirmed payments go with it.`)) return
-              await deleteGoal(existing.id)
-              nav('/goals')
-            }}
-          >
-            Delete goal
-          </button>
+          <>
+            <button
+              className="btn ghost"
+              onClick={async () => {
+                const next = existing.status === 'paused' ? 'active' : 'paused'
+                await updateGoal(existing.id, { status: next })
+                setExisting({ ...existing, status: next })
+              }}
+            >
+              {existing.status === 'paused' ? 'Resume this goal' : 'Pause this goal'}
+            </button>
+            <button
+              className="btn ghost"
+              onClick={async () => {
+                if (!window.confirm(`Delete ${existing.name}? Its confirmed payments go with it.`)) return
+                await deleteGoal(existing.id)
+                nav('/goals')
+              }}
+            >
+              Delete goal
+            </button>
+          </>
         )}
       </div>
     </div>
