@@ -41,7 +41,8 @@ input:focus, select:focus { outline: none; border-color: var(--border-selected);
 
 /* header */
 .appbar { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: 22px; }
-.wordmark { font-size: 26px; font-weight: 650; letter-spacing: -0.02em; }
+.wordmark { font-size: 26px; font-weight: 650; letter-spacing: -0.02em; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.appbar .link { flex: none; margin-left: 12px; }
 .appbar .date { color: var(--muted); font-size: 13px; }
 
 /* total due */

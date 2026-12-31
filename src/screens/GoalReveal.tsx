@@ -83,7 +83,7 @@ export default function GoalReveal() {
               : 'Random amounts do not always land on the number. This is where yours landed, and it came in above your target.'}
           </p>
           <p className="muted" style={{ fontSize: 12, marginTop: 10, textAlign: 'left' }}>
-            This total is the sum of transfers you confirmed in stash. - not a bank balance and not verified against your account.
+            This total is the sum of the transfers you confirmed in stash., not a bank balance and not verified against your account.
           </p>
 
           <div style={{ display: 'grid', gap: 10, marginTop: 22 }}>

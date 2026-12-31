@@ -1,3 +1,9 @@
+## v0.1.3.1 - reveal polish
+
+- A long goal name was colliding with the Back link on the reveal screen. The name now shortens with an ellipsis instead of running into it.
+- The disclosure line under the total read "in stash. - not a bank balance". Fixed to read as one sentence.
+- Nothing else changed.
+
 ## v0.1.3.0 - the reveal
 
 - When a goal reaches its reveal date, the Goals list offers "Reveal your total". The screen shows the goal, the target, what was actually confirmed, the difference, payments completed and missed, and the length of the goal.
