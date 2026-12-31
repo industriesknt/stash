@@ -164,3 +164,47 @@ export async function deleteGoal(id: string): Promise<void> {
   const { error } = await supabase.from('goals').delete().eq('id', id)
   if (error) throw error
 }
+
+// Activity never asks for amounts. The database would refuse anyway - the amount
+// column is not readable by the app - but asking for named columns keeps it honest.
+export type ActivityRow = {
+  id: string
+  goal_id: string
+  period_start: string
+  period_end: string
+  status: 'due' | 'transferred' | 'missed'
+  confirmed_at: string | null
+}
+
+export async function listActivity(limit = 200): Promise<ActivityRow[]> {
+  const { data, error } = await supabase
+    .from('periods')
+    .select('id, goal_id, period_start, period_end, status, confirmed_at')
+    .order('period_start', { ascending: false })
+    .limit(limit)
+  if (error) throw error
+  return (data as ActivityRow[]) ?? []
+}
+
+// A streak counts consecutive scheduled payments that were confirmed. A period
+// that was never scheduled (a paused goal, a day before the start) cannot break it,
+// because it is not in the list at all.
+export function streaks(rows: ActivityRow[]): { current: number; longest: number } {
+  const ordered = [...rows].sort((a, b) => (a.period_start < b.period_start ? 1 : -1))
+  let longest = 0
+  let run = 0
+  for (const r of ordered) {
+    if (r.status === 'transferred') {
+      run++
+      longest = Math.max(longest, run)
+    } else {
+      run = 0
+    }
+  }
+  let current = 0
+  for (const r of ordered) {
+    if (r.status === 'transferred') current++
+    else break
+  }
+  return { current, longest }
+}

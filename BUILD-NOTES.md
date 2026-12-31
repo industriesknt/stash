@@ -1,3 +1,10 @@
+## v0.1.2.0 - Activity
+
+- Activity lists every payment in order: the date, the goal, daily or weekly, and whether it was transferred, missed or is still pending. Subtle green ticks for transferred, muted markers for missed.
+- No amounts anywhere in it, by design and by permission: the app asks only for the date, goal and status columns, and the database would refuse the amount column even if it asked.
+- Current and longest streaks, counted only over payments that were actually scheduled, so a paused goal or a day before the start never breaks a streak.
+- Nothing else changed.
+
 ## security pass - shared project isolation
 
 - Every stash function is SECURITY DEFINER, and Postgres grants EXECUTE to PUBLIC by default. That meant a signed-out visitor could call them (they would only ever act on an empty session, but it is still the wrong shape). All grants are now explicit: signed-out has no usage on the schema and no execute on any function; `today_for`, which takes a user id, is callable by nobody but the functions that use it.
