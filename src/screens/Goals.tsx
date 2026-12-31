@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { listGoals, money, type Goal } from '../lib/api'
-import { GoalGlyph } from '../components/icons'
+import { GoalGlyph, PlusIcon } from '../components/icons'
+import { Link } from 'react-router-dom'
 
 const fmt = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })
 
@@ -18,18 +19,23 @@ export default function Goals() {
 
   return (
     <div className="screen">
-      <h1 className="page-title">Goals</h1>
+      <div className="appbar">
+        <span className="wordmark">Goals</span>
+        <Link to="/goals/new" className="tab active" aria-label="New goal" style={{ display: 'block' }}>
+          <PlusIcon />
+        </Link>
+      </div>
       <p className="page-sub">What you are saving towards.</p>
       {loading && <p className="empty">Loading…</p>}
       {error && <p className="muted center">{error}</p>}
       {!loading && goals.length === 0 && (
         <div className="empty">
           <p>No goals yet.</p>
-          <p className="muted">Creating goals lands in the next build.</p>
+          <Link to="/goals/new" className="btn" style={{ display: 'block', marginTop: 16 }}>Create your first goal</Link>
         </div>
       )}
       {goals.map((g) => (
-        <div key={g.id} className="goal-card" style={{ display: 'block' }}>
+        <Link key={g.id} to={`/goals/${g.id}`} className="goal-card" style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
             <span className="goal-icon"><GoalGlyph name={g.icon} /></span>
             <div style={{ flex: 1 }}>
@@ -41,8 +47,11 @@ export default function Goals() {
           <div className="goal-meta">
             Target {money(g.target_cents)} · {fmt(g.start_date)} to {fmt(g.target_date)} · reveal {fmt(g.reveal_date)}
           </div>
-        </div>
+        </Link>
       ))}
+      {!loading && goals.length > 0 && (
+        <Link to="/goals/new" className="btn ghost" style={{ display: 'block', marginTop: 14, textDecoration: 'none', color: 'var(--text)' }}>New goal</Link>
+      )}
     </div>
   )
 }

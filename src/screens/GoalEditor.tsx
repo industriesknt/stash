@@ -1,0 +1,238 @@
+import { useMemo, useState } from 'react'
+import { useNavigate, useParams } from 'react-router-dom'
+import {
+  ICONS, createGoal, deleteGoal, expectedAverage, listGoals, money, recommendedRange,
+  scheduledPayments, updateGoal, type Goal,
+} from '../lib/api'
+import { GoalGlyph } from '../components/icons'
+import { useEffect } from 'react'
+
+const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
+const today = () => new Date().toISOString().slice(0, 10)
+const addDays = (d: string, n: number) => {
+  const x = new Date(d + 'T00:00:00')
+  x.setDate(x.getDate() + n)
+  return x.toISOString().slice(0, 10)
+}
+const SUGGESTIONS = [
+  { name: 'Annual savings', icon: 'target', days: 365 },
+  { name: 'Emergency fund', icon: 'shield', days: 365 },
+  { name: 'New car', icon: 'car', days: 365 },
+  { name: 'Holiday', icon: 'beach', days: 180 },
+  { name: 'Christmas', icon: 'gift', days: 90 },
+]
+
+export default function GoalEditor() {
+  const { id } = useParams()
+  const nav = useNavigate()
+  const [existing, setExisting] = useState<Goal | null>(null)
+  const [name, setName] = useState('')
+  const [icon, setIcon] = useState<string>('target')
+  const [target, setTarget] = useState('1000')
+  const [start, setStart] = useState(today())
+  const [end, setEnd] = useState(addDays(today(), 365))
+  const [freq, setFreq] = useState<'daily' | 'weekly'>('daily')
+  const [payDay, setPayDay] = useState<number>(new Date().getDay())
+  const [min, setMin] = useState('')
+  const [max, setMax] = useState('')
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+
+  useEffect(() => {
+    if (!id) return
+    void listGoals().then((gs) => {
+      const g = gs.find((x) => x.id === id)
+      if (!g) return
+      setExisting(g)
+      setName(g.name); setIcon(g.icon); setTarget(String(g.target_cents / 100))
+      setStart(g.start_date); setEnd(g.target_date); setFreq(g.frequency)
+      setPayDay(g.pay_day ?? new Date().getDay())
+      setMin(String(g.min_cents / 100)); setMax(String(g.max_cents / 100))
+    })
+  }, [id])
+
+  const targetCents = Math.max(0, Math.round(Number(target || 0) * 100))
+  const opportunities = useMemo(() => scheduledPayments(start, end, freq, freq === 'weekly' ? payDay : null), [start, end, freq, payDay])
+  const avg = expectedAverage(targetCents, opportunities)
+  const rec = recommendedRange(targetCents, opportunities)
+  const minCents = Math.round(Number(min || 0) * 100) || rec.min
+  const maxCents = Math.round(Number(max || 0) * 100) || rec.max
+  const rangeMid = Math.round((minCents + maxCents) / 2)
+  const invalid = !name.trim() || targetCents <= 0 || end < start || maxCents < minCents
+
+  async function save() {
+    setBusy(true); setError('')
+    try {
+      const input = {
+        name: name.trim(), icon, target_cents: targetCents, start_date: start, target_date: end,
+        frequency: freq, pay_day: freq === 'weekly' ? payDay : null,
+        min_cents: minCents, max_cents: maxCents,
+      }
+      if (existing) await updateGoal(existing.id, input)
+      else await createGoal(input)
+      nav('/goals')
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not save this goal.')
+    } finally {
+      setBusy(false)
+    }
+  }
+
+  return (
+    <div className="screen">
+      <div className="appbar">
+        <span className="wordmark">{existing ? 'Edit goal' : 'New goal'}</span>
+        <button className="link muted" onClick={() => nav('/goals')}>Cancel</button>
+      </div>
+
+      {!existing && (
+        <>
+          <p className="page-sub">Start from one of these, or just fill it in yourself.</p>
+          <div style={{ display: 'flex', gap: 8, flexWrap: 'wrap', marginBottom: 18 }}>
+            {SUGGESTIONS.map((s) => (
+              <button
+                key={s.name}
+                className="link"
+                style={{ border: '1px solid var(--border)', borderRadius: 999, padding: '8px 14px' }}
+                onClick={() => { setName(s.name); setIcon(s.icon); setEnd(addDays(start, s.days)) }}
+              >
+                {s.name}
+              </button>
+            ))}
+          </div>
+        </>
+      )}
+
+      <div style={{ display: 'grid', gap: 14 }}>
+        <label>
+          <span className="goal-meta">Goal name</span>
+          <input value={name} onChange={(e) => setName(e.target.value)} placeholder="Holiday" maxLength={60} />
+        </label>
+
+        <div>
+          <span className="goal-meta">Icon</span>
+          <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
+            {ICONS.map((i) => (
+              <button
+                key={i}
+                onClick={() => setIcon(i)}
+                className="goal-icon"
+                style={icon === i ? { border: '1px solid var(--border-selected)', background: 'var(--card-selected)' } : undefined}
+                aria-label={i}
+              >
+                <GoalGlyph name={i} />
+              </button>
+            ))}
+          </div>
+        </div>
+
+        <label>
+          <span className="goal-meta">Target amount (AUD)</span>
+          <input inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} />
+        </label>
+
+        <div style={{ display: 'flex', gap: 10 }}>
+          <label style={{ flex: 1 }}>
+            <span className="goal-meta">Start</span>
+            <input type="date" value={start} onChange={(e) => setStart(e.target.value)} />
+          </label>
+          <label style={{ flex: 1 }}>
+            <span className="goal-meta">Finish</span>
+            <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} />
+          </label>
+        </div>
+
+        <div style={{ display: 'flex', gap: 8 }}>
+          {[30, 90, 180, 365].map((d) => (
+            <button
+              key={d}
+              className="link"
+              style={{ border: '1px solid var(--border)', borderRadius: 999, padding: '8px 12px' }}
+              onClick={() => setEnd(addDays(start, d - 1))}
+            >
+              {d} days
+            </button>
+          ))}
+        </div>
+
+        <div>
+          <span className="goal-meta">Payment frequency</span>
+          <div style={{ display: 'flex', gap: 10, marginTop: 8 }}>
+            {(['daily', 'weekly'] as const).map((f) => (
+              <button
+                key={f}
+                onClick={() => setFreq(f)}
+                className="link"
+                style={{
+                  flex: 1, textAlign: 'center', padding: '12px', borderRadius: 12,
+                  border: `1px solid ${freq === f ? 'var(--border-selected)' : 'var(--border)'}`,
+                  background: freq === f ? 'var(--card-selected)' : 'transparent',
+                  color: freq === f ? 'var(--text)' : 'var(--muted)',
+                }}
+              >
+                {f === 'daily' ? 'Daily' : 'Weekly'}
+              </button>
+            ))}
+          </div>
+        </div>
+
+        {freq === 'weekly' && (
+          <label>
+            <span className="goal-meta">Payment day</span>
+            <select value={payDay} onChange={(e) => setPayDay(Number(e.target.value))}>
+              {DAYS.map((d, i) => <option key={d} value={i}>{d}</option>)}
+            </select>
+          </label>
+        )}
+
+        <div className="card">
+          <p className="goal-meta" style={{ marginTop: 0 }}>
+            {opportunities} payment{opportunities === 1 ? '' : 's'} between those dates. Expected average{' '}
+            <strong style={{ color: 'var(--text)' }}>{money(avg)}</strong>.
+          </p>
+          <div style={{ display: 'flex', gap: 10 }}>
+            <label style={{ flex: 1 }}>
+              <span className="goal-meta">Minimum</span>
+              <input inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value)} placeholder={(rec.min / 100).toFixed(2)} />
+            </label>
+            <label style={{ flex: 1 }}>
+              <span className="goal-meta">Maximum</span>
+              <input inputMode="decimal" value={max} onChange={(e) => setMax(e.target.value)} placeholder={(rec.max / 100).toFixed(2)} />
+            </label>
+          </div>
+          <button
+            className="link"
+            style={{ marginTop: 12 }}
+            onClick={() => { setMin((rec.min / 100).toFixed(2)); setMax((rec.max / 100).toFixed(2)) }}
+          >
+            Use the recommended range
+          </button>
+          <p className="goal-meta" style={{ marginBottom: 0 }}>
+            That range averages {money(rangeMid)} a payment. Your target is an expected outcome, not a guarantee:
+            random amounts can finish above or below it.
+          </p>
+        </div>
+
+        {error && <p className="muted">{error}</p>}
+        {invalid && <p className="goal-meta">Check the name, amount and dates.</p>}
+
+        <button className="btn" disabled={invalid || busy} onClick={() => void save()}>
+          {busy ? 'Saving…' : existing ? 'Save changes' : 'Create goal'}
+        </button>
+
+        {existing && (
+          <button
+            className="btn ghost"
+            onClick={async () => {
+              if (!window.confirm(`Delete ${existing.name}? Its confirmed payments go with it.`)) return
+              await deleteGoal(existing.id)
+              nav('/goals')
+            }}
+          >
+            Delete goal
+          </button>
+        )}
+      </div>
+    </div>
+  )
+}

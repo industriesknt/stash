@@ -96,3 +96,71 @@ export async function revealGoal(goalId: string) {
 export function money(cents: number, currency = 'AUD'): string {
   return new Intl.NumberFormat('en-AU', { style: 'currency', currency, minimumFractionDigits: 2 }).format(cents / 100)
 }
+
+// ---------- goal maths ----------
+
+export const ICONS = ['target', 'beach', 'car', 'gift', 'shield', 'wallet'] as const
+
+// Opportunities between two dates on the goal's real schedule - never 52 a year.
+export function scheduledPayments(start: string, end: string, freq: 'daily' | 'weekly', payDay: number | null): number {
+  const s = new Date(start + 'T00:00:00')
+  const e = new Date(end + 'T00:00:00')
+  if (e < s) return 0
+  const days = Math.round((e.getTime() - s.getTime()) / 86400000) + 1
+  if (freq === 'daily') return days
+  let n = 0
+  for (let i = 0; i < days; i++) {
+    const d = new Date(s.getTime() + i * 86400000)
+    if (d.getDay() === payDay) n++
+  }
+  return n
+}
+
+export function expectedAverage(targetCents: number, opportunities: number): number {
+  if (opportunities <= 0) return 0
+  return Math.round(targetCents / opportunities)
+}
+
+// A uniform range whose midpoint is the expected average: min = avg/2, max = avg*1.5
+// is the brief's own example ($13.70 average -> $1.00 to $26.40 is roughly 0.07x to 1.93x).
+export function recommendedRange(targetCents: number, opportunities: number): { min: number; max: number } {
+  const avg = expectedAverage(targetCents, opportunities)
+  const min = Math.max(100, Math.round((avg * 0.073) / 100) * 100)
+  const max = Math.max(min + 100, Math.round((avg * 1.927) / 100) * 100)
+  return { min, max }
+}
+
+export type GoalInput = {
+  name: string
+  icon: string
+  target_cents: number
+  start_date: string
+  target_date: string
+  frequency: 'daily' | 'weekly'
+  pay_day: number | null
+  min_cents: number
+  max_cents: number
+}
+
+export async function createGoal(input: GoalInput): Promise<string> {
+  const { data: userData } = await supabase.auth.getUser()
+  const user_id = userData.user?.id
+  if (!user_id) throw new Error('not signed in')
+  const { data, error } = await supabase
+    .from('goals')
+    .insert({ ...input, user_id, reveal_date: input.target_date })
+    .select('id')
+    .single()
+  if (error) throw error
+  return (data as { id: string }).id
+}
+
+export async function updateGoal(id: string, patch: Partial<GoalInput> & { status?: Goal['status'] }): Promise<void> {
+  const { error } = await supabase.from('goals').update(patch).eq('id', id)
+  if (error) throw error
+}
+
+export async function deleteGoal(id: string): Promise<void> {
+  const { error } = await supabase.from('goals').delete().eq('id', id)
+  if (error) throw error
+}

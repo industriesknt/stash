@@ -1,3 +1,12 @@
+## v0.1.1.0 - creating and editing goals
+
+- Goals can be created, edited and deleted. Name, icon, target, start and finish dates, daily or weekly with a payment day, and a minimum and maximum random amount.
+- Quick durations (30, 90, 180, 365 days) and the six starting suggestions from the brief.
+- The payment count is worked out on the goal's real schedule - 365 daily payments for a year, 53 Fridays in 2027 - not by assuming 52 weeks.
+- The expected average and a recommended random range are shown as the goal is set up, and the range can be applied with one tap. The screen says plainly that the target is an expected outcome, not a guarantee.
+- Editing a goal never touches payments already confirmed, and never regenerates the current period's amount: the amount for a period is written once and the unique constraint refuses a second one.
+- Pause, resume and the reveal experience come next.
+
 ## v0.1.0.1 - first look on a phone viewport
 
 - The goal name and its frequency were running together on one line ("HolidayDaily payment"). Each now sits on its own line.

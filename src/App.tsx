@@ -4,6 +4,7 @@ import type { Session } from '@supabase/supabase-js'
 import { supabase } from './lib/api'
 import Home from './screens/Home'
 import Goals from './screens/Goals'
+import GoalEditor from './screens/GoalEditor'
 import Activity from './screens/Activity'
 import Settings from './screens/Settings'
 import SignIn from './screens/SignIn'
@@ -30,6 +31,8 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/goals" element={<Goals />} />
+        <Route path="/goals/new" element={<GoalEditor />} />
+        <Route path="/goals/:id" element={<GoalEditor />} />
         <Route path="/activity" element={<Activity />} />
         <Route path="/settings" element={<Settings />} />
         <Route path="*" element={<Navigate to="/" replace />} />
