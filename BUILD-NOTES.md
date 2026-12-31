@@ -1,3 +1,9 @@
+## v0.1.5.0 - onboarding
+
+- Three short steps before the app is used: set a goal, transfer a random amount, discover the total on the reveal date. Then the disclosures the brief asks for - stash. does not hold or move money, every transfer is one he makes and confirms himself, totals are what he confirmed rather than a bank balance, and random amounts make the target an expected outcome.
+- It ends by sending him straight to create the first goal, and it can be skipped.
+- The flag lives in his settings row, so it appears once.
+
 ## v0.1.4.0 - pause and resume, settings that matter
 
 - A goal can be paused and resumed from its edit screen. Pausing stops new amounts being generated and leaves every confirmed payment exactly where it is; resuming starts again from the next payment period, never regenerating the current one.
