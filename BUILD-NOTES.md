@@ -1,3 +1,9 @@
+## security pass - shared project isolation
+
+- Every stash function is SECURITY DEFINER, and Postgres grants EXECUTE to PUBLIC by default. That meant a signed-out visitor could call them (they would only ever act on an empty session, but it is still the wrong shape). All grants are now explicit: signed-out has no usage on the schema and no execute on any function; `today_for`, which takes a user id, is callable by nobody but the functions that use it.
+- Verified against the live REST endpoint with real tokens, not just in SQL: a second synthetic account cannot read, write, confirm, undo or reveal anything of the first account's; a signed-out request is refused at the schema; the owner cannot read payment amounts directly even for their own rows.
+- `supabase/security_test.py` is the test that produced the evidence, so it can be re-run after any change.
+
 ## v0.1.1.1 - dates in his own time zone
 
 - A new goal was defaulting to yesterday's date for anyone opening it between midnight and 10am, because the date was being taken from UTC. Dates are now the local ones.
