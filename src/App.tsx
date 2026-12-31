@@ -1,0 +1,53 @@
+import { useEffect, useState } from 'react'
+import { HashRouter, NavLink, Navigate, Route, Routes } from 'react-router-dom'
+import type { Session } from '@supabase/supabase-js'
+import { supabase } from './lib/api'
+import Home from './screens/Home'
+import Goals from './screens/Goals'
+import Activity from './screens/Activity'
+import Settings from './screens/Settings'
+import SignIn from './screens/SignIn'
+import { CalendarIcon, HomeIcon, SettingsIcon, TargetIcon } from './components/icons'
+
+export default function App() {
+  const [session, setSession] = useState<Session | null>(null)
+  const [ready, setReady] = useState(false)
+
+  useEffect(() => {
+    void supabase.auth.getSession().then(({ data }) => {
+      setSession(data.session)
+      setReady(true)
+    })
+    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
+    return () => data.subscription.unsubscribe()
+  }, [])
+
+  if (!ready) return <div className="screen" />
+  if (!session) return <SignIn />
+
+  return (
+    <HashRouter>
+      <Routes>
+        <Route path="/" element={<Home />} />
+        <Route path="/goals" element={<Goals />} />
+        <Route path="/activity" element={<Activity />} />
+        <Route path="/settings" element={<Settings />} />
+        <Route path="*" element={<Navigate to="/" replace />} />
+      </Routes>
+      <nav className="tabbar">
+        <NavLink to="/" end className={({ isActive }) => `tab${isActive ? ' active' : ''}`}>
+          <HomeIcon /><span>Home</span>
+        </NavLink>
+        <NavLink to="/goals" className={({ isActive }) => `tab${isActive ? ' active' : ''}`}>
+          <TargetIcon /><span>Goals</span>
+        </NavLink>
+        <NavLink to="/activity" className={({ isActive }) => `tab${isActive ? ' active' : ''}`}>
+          <CalendarIcon /><span>Activity</span>
+        </NavLink>
+        <NavLink to="/settings" className={({ isActive }) => `tab${isActive ? ' active' : ''}`}>
+          <SettingsIcon /><span>Settings</span>
+        </NavLink>
+      </nav>
+    </HashRouter>
+  )
+}

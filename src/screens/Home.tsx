@@ -1,0 +1,204 @@
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { confirmPeriods, homeState, loadSettings, money, undoConfirm, type HomeRow, type Settings } from '../lib/api'
+import { ArrowIcon, CheckIcon, GoalGlyph } from '../components/icons'
+
+const fmtDay = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' })
+
+export default function Home() {
+  const [rows, setRows] = useState<HomeRow[]>([])
+  const [settings, setSettings] = useState<Settings | null>(null)
+  const [selected, setSelected] = useState<Set<string>>(new Set())
+  const [loading, setLoading] = useState(true)
+  const [error, setError] = useState('')
+  const [undo, setUndo] = useState<{ ids: string[]; label: string } | null>(null)
+  const undoTimer = useRef<number | null>(null)
+
+  const load = useCallback(async () => {
+    try {
+      const [s, h] = await Promise.all([loadSettings(), homeState()])
+      setSettings(s)
+      setRows(h)
+      setSelected(new Set())
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not load your payments.')
+    } finally {
+      setLoading(false)
+    }
+  }, [])
+
+  useEffect(() => { void load() }, [load])
+  useEffect(() => () => { if (undoTimer.current) window.clearTimeout(undoTimer.current) }, [])
+
+  const currency = settings?.currency ?? 'AUD'
+  const due = rows.filter((r) => r.due_today && r.period_status === 'due')
+  const totalDue = due.reduce((n, r) => n + (r.amount_cents ?? 0), 0)
+  const selectedDue = due.filter((r) => selected.has(r.goal_id))
+  const selectedTotal = selectedDue.reduce((n, r) => n + (r.amount_cents ?? 0), 0)
+  const allConfirmed = rows.length > 0 && due.length === 0
+
+  function toggle(goalId: string) {
+    if (navigator.vibrate) navigator.vibrate(8)
+    setSelected((prev) => {
+      const next = new Set(prev)
+      if (next.has(goalId)) next.delete(goalId)
+      else next.add(goalId)
+      return next
+    })
+  }
+
+  async function confirm() {
+    const ids = selectedDue.map((r) => r.period_id!).filter(Boolean)
+    if (!ids.length) return
+    const label = selectedDue.length === 1 ? selectedDue[0].name : `${selectedDue.length} payments`
+    const n = await confirmPeriods(ids)
+    if (n === 0) return
+    if (navigator.vibrate) navigator.vibrate([12, 40, 12])
+    setUndo({ ids, label })
+    if (undoTimer.current) window.clearTimeout(undoTimer.current)
+    undoTimer.current = window.setTimeout(() => setUndo(null), 10000)
+    await load()
+  }
+
+  async function doUndo() {
+    if (!undo) return
+    await undoConfirm(undo.ids)
+    setUndo(null)
+    await load()
+  }
+
+  const today = useMemo(() => new Date().toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' }), [])
+
+  return (
+    <div className="screen">
+      <div className="appbar">
+        <span className="wordmark">stash.</span>
+        <span className="date">{today}</span>
+      </div>
+
+      <div className="total-block">
+        <div className="total-label">Total due today</div>
+        <div className="total-amount">{money(totalDue, currency)}</div>
+        <div className="total-sub">{due.length === 0 ? 'Nothing outstanding' : `${due.length} payment${due.length === 1 ? '' : 's'} waiting`}</div>
+      </div>
+
+      {error && <p className="muted center">{error}</p>}
+      {loading && <p className="empty">Loading…</p>}
+
+      {!loading && rows.length === 0 && (
+        <div className="empty">
+          <p>No goals yet.</p>
+          <p className="muted">Set one up and stash. will start handing you random amounts.</p>
+        </div>
+      )}
+
+      {!loading && rows.length > 0 && (
+        <>
+          <div className="row-actions">
+            <span className="muted" style={{ fontSize: 13 }}>{due.length} due today</span>
+            {selected.size > 0
+              ? <button className="link muted" onClick={() => setSelected(new Set())}>Clear</button>
+              : due.length > 1
+                ? <button className="link" onClick={() => setSelected(new Set(due.map((r) => r.goal_id)))}>Select all</button>
+                : null}
+          </div>
+
+          {rows.map((r) => {
+            const isDue = r.due_today && r.period_status === 'due'
+            const isDone = r.period_status === 'transferred'
+            const on = selected.has(r.goal_id)
+            return (
+              <button
+                key={r.goal_id}
+                className={`goal-card${on ? ' selected' : ''}${isDone ? ' done' : ''}`}
+                onClick={() => isDue && toggle(r.goal_id)}
+                disabled={!isDue}
+              >
+                <span className="goal-icon"><GoalGlyph name={r.icon} /></span>
+                <span className="goal-main">
+                  <span className="goal-name">{r.name}</span>
+                  <span className="goal-meta">
+                    {r.frequency === 'daily' ? 'Daily payment' : 'Weekly payment'}
+                    {!r.due_today && r.next_due ? ` · next ${fmtDay(r.next_due)}` : ''}
+                    {isDone ? ' · Transferred' : ''}
+                  </span>
+                </span>
+                {isDone
+                  ? <span className="checkbox on"><CheckIcon /></span>
+                  : <span className={`goal-amount${r.due_today ? '' : ' muted'}`}>{r.amount_cents != null ? money(r.amount_cents, currency) : '—'}</span>}
+                {isDue && <span className={`checkbox${on ? ' on' : ''}`}>{on && <CheckIcon />}</span>}
+              </button>
+            )
+          })}
+
+          {allConfirmed && <p className="center muted" style={{ padding: '10px 0 4px' }}>All transfers completed.</p>}
+
+          {selectedDue.length > 0 && (
+            <>
+              <div className="selection-summary">
+                {selectedDue.length} of {due.length} selected
+                <div className="selection-amount">{money(selectedTotal, currency)}</div>
+              </div>
+              <SlideToConfirm amount={money(selectedTotal, currency)} onConfirm={confirm} />
+            </>
+          )}
+        </>
+      )}
+
+      {undo && (
+        <div style={{ position: 'fixed', left: 12, right: 12, bottom: 'calc(var(--tabbar-h) + var(--safe-b) + 12px)', background: 'var(--surface-2)', border: '1px solid var(--border)', borderRadius: 16, padding: '14px 16px', display: 'flex', justifyContent: 'space-between', alignItems: 'center', zIndex: 40 }}>
+          <span style={{ fontSize: 14 }}>Transferred {undo.label}</span>
+          <button className="link" onClick={doUndo}>Undo</button>
+        </div>
+      )}
+    </div>
+  )
+}
+
+function SlideToConfirm({ amount, onConfirm }: { amount: string; onConfirm: () => void }) {
+  const trackRef = useRef<HTMLDivElement | null>(null)
+  const [x, setX] = useState(0)
+  const [done, setDone] = useState(false)
+  const dragging = useRef(false)
+
+  function maxX() {
+    const el = trackRef.current
+    return el ? el.clientWidth - 60 : 0
+  }
+
+  function down(e: React.PointerEvent) {
+    if (done) return
+    dragging.current = true
+    ;(e.target as HTMLElement).setPointerCapture?.(e.pointerId)
+    setX(Math.max(0, Math.min(maxX(), e.clientX - (trackRef.current?.getBoundingClientRect().left ?? 0) - 30)))
+  }
+  function move(e: React.PointerEvent) {
+    if (!dragging.current || done) return
+    setX(Math.max(0, Math.min(maxX(), e.clientX - (trackRef.current?.getBoundingClientRect().left ?? 0) - 30)))
+  }
+  function up() {
+    if (!dragging.current) return
+    dragging.current = false
+    const limit = maxX()
+    if (limit > 0 && x >= limit - 6) {
+      setDone(true)
+      setX(limit)
+      onConfirm()
+      window.setTimeout(() => { setDone(false); setX(0) }, 900)
+    } else {
+      setX(0)
+    }
+  }
+
+  return (
+    <div className={`slide${done ? ' done' : ''}`} ref={trackRef} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      {!done && <span className="slide-label">Slide to confirm {amount}</span>}
+      <div
+        className="slide-handle"
+        style={{ transform: `translateX(${x}px)`, transition: dragging.current ? 'none' : 'transform 220ms cubic-bezier(.2,.8,.2,1)' }}
+        onPointerDown={down}
+      >
+        {done ? <CheckIcon size={22} /> : <ArrowIcon />}
+      </div>
+    </div>
+  )
+}
