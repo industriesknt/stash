@@ -77,7 +77,11 @@ export default function GoalReveal() {
             )}
             <Row label="Payments completed" value={String(data.payments_completed)} />
             <Row label="Payments missed" value={String(data.payments_missed)} />
-            <Row label={isOpen ? 'Days running' : 'Goal length'} value={`${data.duration_days} days`} last />
+            <Row
+              label={isOpen ? 'Days running' : 'Goal length'}
+              value={`${data.duration_days} day${data.duration_days === 1 ? '' : 's'}`}
+              last
+            />
           </div>
 
           {isOpen && (
