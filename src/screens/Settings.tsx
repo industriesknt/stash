@@ -62,10 +62,6 @@ export default function Settings() {
           amount moves out of sight toward it. You do not watch it grow. You find out the total on
           the date you set.
         </p>
-        <p style={{ margin: '0 0 10px', fontSize: 14, lineHeight: 1.45 }}>
-          No budgets, no charts, no advice. Not a bank either: you make every transfer yourself and
-          confirm it here.
-        </p>
         <p className="muted" style={{ margin: 0, fontSize: 14, lineHeight: 1.45 }}>
           The point of blind is simple: if you can see the number, you spend the number.
         </p>

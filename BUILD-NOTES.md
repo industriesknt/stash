@@ -1,3 +1,7 @@
+## v0.1.7.2 - About says what it does, not what it does not
+
+- His edit: the About no longer lists what stash. is not. The "no budgets, no charts, no advice, not a bank" line is gone, so it reads only as what it does. The disclosure card further down the page is untouched.
+- Nothing else changed.
 ## v0.1.7.1 - About, without saying it twice
 
 - The About card was repeating the disclosure card underneath it word for word. Its middle line now just says it is not a bank and that he makes every transfer himself; the full disclosure stays where it was.
