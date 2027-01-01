@@ -4,6 +4,7 @@
 - An open goal has nothing to aim at, so its payments are a plain random amount inside his range. The aiming that a target goal uses does not apply, and no "this cannot reach it" warning appears, because there is nothing to reach.
 - The goal list shows an open goal as "Open" with no target or finish date, and offers "See your total" on it at any time. A target goal still waits for its reveal date.
 - The reveal on an open goal shows what he has put away so far, how many payments he confirmed and how many he missed, and how many days it has been running. There is no target row and no over/under line. "Close this goal" archives it from there.
+- On Goals, the New goal button sits above the "How much could I save?" card now, so the two things he can do are in the order he asked for.
 - The database holds the two kinds apart rather than treating an open goal as a target of zero: a check constraint requires a target goal to have its amount, finish date and reveal date, and requires an open goal to have none of them.
 
 ## v0.3.0.1 - the goal dates read day first too
