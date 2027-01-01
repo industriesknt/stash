@@ -44,6 +44,7 @@ export default function GoalEditor() {
   const [name, setName] = useState('')
   const [icon, setIcon] = useState<string>('target')
   const [target, setTarget] = useState('1000')
+  const [kind, setKind] = useState<'target' | 'open'>('target')
   const [start, setStart] = useState(today())
   const [end, setEnd] = useState(addDays(today(), 365))
   // what is in the boxes, in his order; the ISO values above are what is saved
@@ -66,8 +67,9 @@ export default function GoalEditor() {
       const g = gs.find((x) => x.id === source)
       if (!g) return
       if (id) setExisting(g)
-      setName(g.name); setIcon(g.icon); setTarget(String(g.target_cents / 100))
-      putStart(g.start_date); putEnd(g.target_date); setFreq(g.frequency)
+      setKind(g.kind ?? 'target')
+      setName(g.name); setIcon(g.icon); setTarget(g.target_cents != null ? String(g.target_cents / 100) : '')
+      putStart(g.start_date); if (g.target_date) putEnd(g.target_date); setFreq(g.frequency)
       setPayDay(g.pay_day ?? new Date().getDay())
       setMin(String(g.min_cents / 100)); setMax(String(g.max_cents / 100))
     })
@@ -77,8 +79,12 @@ export default function GoalEditor() {
   const opportunities = useMemo(() => scheduledPayments(start, end, freq, freq === 'weekly' ? payDay : null), [start, end, freq, payDay])
   const avg = expectedAverage(targetCents, opportunities)
   const rec = recommendedRange(targetCents, opportunities)
-  const minCents = Math.round(Number(min || 0) * 100) || rec.min
-  const maxCents = Math.round(Number(max || 0) * 100) || rec.max
+  // an open goal has no target to recommend a range from, so it starts on a plain
+  // everyday spread and he types over it
+  const rangeMin = kind === 'open' ? 1000 : rec.min
+  const rangeMax = kind === 'open' ? 10000 : rec.max
+  const minCents = Math.round(Number(min || 0) * 100) || rangeMin
+  const maxCents = Math.round(Number(max || 0) * 100) || rangeMax
   const rangeMid = Math.round((minCents + maxCents) / 2)
   // what is still to come from today, so the check is honest for a goal already
   // running as well as a brand new one
@@ -88,13 +94,18 @@ export default function GoalEditor() {
   )
   const shortfall = Math.max(0, targetCents - maxCents * leftToPay)
   const datesRead = auToIso(startText) !== null && auToIso(endText) !== null
-  const invalid = !name.trim() || targetCents <= 0 || !datesRead || end < start || maxCents < minCents
+  const invalid = kind === 'open'
+    ? !name.trim() || maxCents < minCents
+    : !name.trim() || targetCents <= 0 || !datesRead || end < start || maxCents < minCents
 
   async function save() {
     setBusy(true); setError('')
     try {
       const input = {
-        name: name.trim(), icon, target_cents: targetCents, start_date: start, target_date: end,
+        name: name.trim(), icon, kind,
+        target_cents: kind === 'open' ? null : targetCents,
+        start_date: start,
+        target_date: kind === 'open' ? null : end,
         frequency: freq, pay_day: freq === 'weekly' ? payDay : null,
         min_cents: minCents, max_cents: maxCents,
       }
@@ -156,10 +167,36 @@ export default function GoalEditor() {
           </div>
         </div>
 
+        <div className="card" style={{ padding: 14 }}>
+          <div style={{ display: 'flex', gap: 8 }}>
+            <button
+              className={`raise-chip${kind === 'target' ? ' on' : ''}`}
+              style={kind === 'target' ? { borderColor: 'var(--accent)', color: 'var(--accent)' } : undefined}
+              onClick={() => setKind('target')}
+            >
+              A target and a date
+            </button>
+            <button
+              className={`raise-chip${kind === 'open' ? ' on' : ''}`}
+              style={kind === 'open' ? { borderColor: 'var(--accent)', color: 'var(--accent)' } : undefined}
+              onClick={() => setKind('open')}
+            >
+              Open-ended
+            </button>
+          </div>
+          <p className="goal-meta" style={{ margin: '10px 0 0' }}>
+            {kind === 'open'
+              ? 'No target and no finish date. You put money away on your rhythm and look at the total whenever you want.'
+              : 'A number to reach by a date. stash. aims each payment so an achievable goal lands on it.'}
+          </p>
+        </div>
+
+        {kind === 'target' && (
         <label>
           <span className="goal-meta">Target amount (AUD)</span>
           <input inputMode="decimal" value={target} onChange={(e) => setTarget(e.target.value)} />
         </label>
+        )}
 
         <div style={{ display: 'flex', gap: 10 }}>
           <label style={{ flex: 1 }}>
@@ -175,7 +212,7 @@ export default function GoalEditor() {
               }}
             />
           </label>
-          <label style={{ flex: 1 }}>
+          {kind === 'target' && <label style={{ flex: 1 }}>
             <span className="goal-meta">Finish</span>
             <input
               inputMode="numeric"
@@ -187,10 +224,10 @@ export default function GoalEditor() {
                 if (iso) setEnd(iso)
               }}
             />
-          </label>
+          </label>}
         </div>
 
-        <div style={{ display: 'flex', gap: 8 }}>
+        {kind === 'target' && <div style={{ display: 'flex', gap: 8 }}>
           {[30, 90, 180, 365].map((d) => (
             <button
               key={d}
@@ -201,7 +238,7 @@ export default function GoalEditor() {
               {d} days
             </button>
           ))}
-        </div>
+        </div>}
 
         <div>
           <span className="goal-meta">Payment frequency</span>
@@ -235,38 +272,41 @@ export default function GoalEditor() {
 
         <div className="card">
           <p className="goal-meta" style={{ marginTop: 0 }}>
-            {opportunities} payment{opportunities === 1 ? '' : 's'} between those dates. Expected average{' '}
-            <strong style={{ color: 'var(--text)' }}>{money(avg)}</strong>.
+            {kind === 'open'
+              ? <>Each payment is a random amount between your minimum and maximum. Expected average{' '}
+                  <strong style={{ color: 'var(--text)' }}>{money(rangeMid)}</strong>.</>
+              : <>{opportunities} payment{opportunities === 1 ? '' : 's'} between those dates. Expected average{' '}
+                  <strong style={{ color: 'var(--text)' }}>{money(avg)}</strong>.</>}
           </p>
           <div style={{ display: 'flex', gap: 10 }}>
             <label style={{ flex: 1 }}>
               <span className="goal-meta">Minimum</span>
-              <input inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value)} placeholder={(rec.min / 100).toFixed(2)} />
+              <input inputMode="decimal" value={min} onChange={(e) => setMin(e.target.value)} placeholder={(rangeMin / 100).toFixed(2)} />
             </label>
             <label style={{ flex: 1 }}>
               <span className="goal-meta">Maximum</span>
-              <input inputMode="decimal" value={max} onChange={(e) => setMax(e.target.value)} placeholder={(rec.max / 100).toFixed(2)} />
+              <input inputMode="decimal" value={max} onChange={(e) => setMax(e.target.value)} placeholder={(rangeMax / 100).toFixed(2)} />
             </label>
           </div>
           <button
             className="link"
             style={{ marginTop: 12 }}
-            onClick={() => { setMin((rec.min / 100).toFixed(2)); setMax((rec.max / 100).toFixed(2)) }}
+            onClick={() => { setMin((rangeMin / 100).toFixed(2)); setMax((rangeMax / 100).toFixed(2)) }}
           >
-            Use the recommended range
+            {kind === 'open' ? 'Use a starting range' : 'Use the recommended range'}
           </button>
-          <p className="goal-meta" style={{ marginBottom: 0 }}>
+          {kind === 'target' && <p className="goal-meta" style={{ marginBottom: 0 }}>
             That range averages {money(rangeMid)} a payment. stash. aims each payment at what is still needed, so
             an achievable goal lands on its target.
-          </p>
-          {shortfall > 0 && (
+          </p>}
+          {kind === 'target' && shortfall > 0 && (
             <p className="goal-warning" style={{ marginBottom: 0 }}>
               At {money(maxCents)} max a {freq === 'daily' ? 'day' : 'week'} you will reach{' '}
               {money(maxCents * leftToPay)} by {fmtDate(end)} - not {money(targetCents)}. Raise the maximum,
               add payments, or move the date.
             </p>
           )}
-          {shortfall <= 0 && minCents * leftToPay > targetCents && (
+          {kind === 'target' && shortfall <= 0 && minCents * leftToPay > targetCents && (
             <p className="goal-warning" style={{ marginBottom: 0 }}>
               Even at {money(minCents)} a {freq === 'daily' ? 'day' : 'week'} you would pass {money(targetCents)} by{' '}
               {fmtDate(end)} - {money(minCents * leftToPay)} in all.
@@ -275,8 +315,12 @@ export default function GoalEditor() {
         </div>
 
         {error && <p className="muted">{error}</p>}
-        {!datesRead && <p className="goal-meta">Dates go in as dd/mm/yyyy.</p>}
-        {invalid && datesRead && <p className="goal-meta">Check the name, amount and dates.</p>}
+        {(kind === 'target' ? !datesRead : auToIso(startText) === null) && (
+          <p className="goal-meta">Dates go in as dd/mm/yyyy.</p>
+        )}
+        {invalid && (kind === 'open' || datesRead) && (
+          <p className="goal-meta">{kind === 'open' ? 'Check the name and the range.' : 'Check the name, amount and dates.'}</p>
+        )}
 
         <button className="btn" disabled={invalid || busy} onClick={() => void save()}>
           {busy ? 'Saving…' : existing ? 'Save changes' : 'Create goal'}

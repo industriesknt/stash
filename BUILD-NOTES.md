@@ -1,3 +1,11 @@
+## v0.4.0.0 - open-ended goals
+
+- A goal does not have to have a number and a date any more. The goal editor asks first: "A target and a date" or "Open-ended". An open goal keeps its rhythm and its minimum and maximum, and nothing else.
+- An open goal has nothing to aim at, so its payments are a plain random amount inside his range. The aiming that a target goal uses does not apply, and no "this cannot reach it" warning appears, because there is nothing to reach.
+- The goal list shows an open goal as "Open" with no target or finish date, and offers "See your total" on it at any time. A target goal still waits for its reveal date.
+- The reveal on an open goal shows what he has put away so far, how many payments he confirmed and how many he missed, and how many days it has been running. There is no target row and no over/under line. "Close this goal" archives it from there.
+- The database holds the two kinds apart rather than treating an open goal as a target of zero: a check constraint requires a target goal to have its amount, finish date and reveal date, and requires an open goal to have none of them.
+
 ## v0.3.0.1 - the goal dates read day first too
 
 - The Start and Finish boxes in the goal editor were the phone's own date pickers, so they could show 06/29/2027 - month first - the same problem the proof date had. Both are dd/mm/yyyy text now, converted to the stored date on the way in, and the editor says so plainly if a date cannot be read.

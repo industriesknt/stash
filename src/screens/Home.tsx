@@ -301,8 +301,9 @@ export default function Home() {
                       {r.frequency === 'daily' ? 'Daily payment' : 'Weekly payment'}
                       {!r.due_today && r.next_due ? ` · next ${fmtDay(r.next_due)}` : ''}
                       {isDone ? ' · Transferred' : ''}
+                      {r.kind === 'open' ? ' · Open-ended' : ''}
                     </span>
-                    {!r.reachable && (
+                    {r.kind !== 'open' && !r.reachable && r.target_date && r.target_cents != null && (
                       <span className="goal-warning">
                         At {money(r.max_cents, currency)} max a {r.frequency === 'daily' ? 'day' : 'week'} this reaches{' '}
                         {money(r.reach_at_max, currency)} by {fmtDay(r.target_date)} - not {money(r.target_cents, currency)}.

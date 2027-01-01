@@ -12,15 +12,16 @@ export type Goal = {
   id: string
   name: string
   icon: string
-  target_cents: number
+  kind: 'target' | 'open'
+  target_cents: number | null
   start_date: string
-  target_date: string
+  target_date: string | null
   frequency: 'daily' | 'weekly'
   pay_day: number | null
   min_cents: number
   max_cents: number
   status: 'active' | 'paused' | 'completed' | 'archived'
-  reveal_date: string
+  reveal_date: string | null
   created_at: string
 }
 
@@ -38,9 +39,10 @@ export type HomeRow = {
   payments_left: number
   reach_at_max: number
   reachable: boolean
-  target_cents: number
-  target_date: string
+  target_cents: number | null
+  target_date: string | null
   max_cents: number
+  kind: 'target' | 'open'
 }
 
 export type Settings = {
@@ -164,8 +166,8 @@ export async function revealGoal(goalId: string) {
   const { data, error } = await supabase.rpc('reveal', { p_goal_id: goalId })
   if (error) throw error
   return (data as unknown[])[0] as {
-    name: string; target_cents: number; saved_cents: number; difference_cents: number
-    payments_completed: number; payments_missed: number; duration_days: number; reveal_date: string
+    name: string; target_cents: number | null; saved_cents: number; difference_cents: number | null
+    payments_completed: number; payments_missed: number; duration_days: number; reveal_date: string | null
   } | undefined
 }
 
@@ -209,9 +211,10 @@ export function recommendedRange(targetCents: number, opportunities: number): { 
 export type GoalInput = {
   name: string
   icon: string
-  target_cents: number
+  kind: 'target' | 'open'
+  target_cents: number | null
   start_date: string
-  target_date: string
+  target_date: string | null
   frequency: 'daily' | 'weekly'
   pay_day: number | null
   min_cents: number
@@ -224,7 +227,7 @@ export async function createGoal(input: GoalInput): Promise<string> {
   if (!user_id) throw new Error('not signed in')
   const { data, error } = await supabase
     .from('goals')
-    .insert({ ...input, user_id, reveal_date: input.target_date })
+    .insert({ ...input, user_id, reveal_date: input.kind === 'open' ? null : input.target_date })
     .select('id')
     .single()
   if (error) throw error

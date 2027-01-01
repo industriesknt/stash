@@ -1,11 +1,12 @@
 import { useEffect, useState } from 'react'
 import { listGoals, money, streakCount, type Goal } from '../lib/api'
 import { GoalGlyph, PlusIcon } from '../components/icons'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
 
 const fmt = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })
 
 export default function Goals() {
+  const nav = useNavigate()
   const [goals, setGoals] = useState<Goal[]>([])
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
@@ -37,24 +38,31 @@ export default function Goals() {
         </div>
       )}
       {goals.map((g) => (
-        <Link key={g.id} to={`/goals/${g.id}`} className="goal-card" style={{ display: 'block', textDecoration: 'none', color: 'inherit' }}>
+        <div key={g.id} className="goal-card" onClick={() => nav(`/goals/${g.id}`)} style={{ display: 'block', textDecoration: 'none', color: 'inherit', cursor: 'pointer' }}>
           <div style={{ display: 'flex', alignItems: 'center', gap: 12, marginBottom: 12 }}>
             <span className="goal-icon"><GoalGlyph name={g.icon} /></span>
             <div style={{ flex: 1 }}>
               <div className="goal-name">{g.name}</div>
               <div className="goal-meta">{g.frequency === 'daily' ? 'Daily payment' : `Weekly payment · ${['Sun','Mon','Tue','Wed','Thu','Fri','Sat'][g.pay_day ?? 5]}`} · {g.status}</div>
             </div>
-            <div className="goal-amount">{money(g.target_cents)}</div>
+            <div className="goal-amount">{g.kind === 'open' ? 'Open' : money(g.target_cents ?? 0)}</div>
           </div>
           <div className="goal-meta">
-            Target {money(g.target_cents)} · {fmt(g.start_date)} to {fmt(g.target_date)} · reveal {fmt(g.reveal_date)}
+            {g.kind === 'open'
+              ? `No target · ${fmt(g.start_date)} onwards · look whenever you like`
+              : `Target ${money(g.target_cents ?? 0)} · ${fmt(g.start_date)} to ${fmt(g.target_date ?? '')} · reveal ${fmt(g.reveal_date ?? '')}`}
           </div>
-          {new Date(g.reveal_date + 'T23:59:59') <= new Date() && (
-            <Link to={`/goals/${g.id}/reveal`} className="link" style={{ display: 'inline-block', marginTop: 10 }}>
-              Reveal your total
+          {(g.kind === 'open' || new Date((g.reveal_date ?? '') + 'T23:59:59') <= new Date()) && (
+            <Link
+              to={`/goals/${g.id}/reveal`}
+              className="link"
+              style={{ display: 'inline-block', marginTop: 10 }}
+              onClick={(e) => e.stopPropagation()}
+            >
+              {g.kind === 'open' ? 'See your total' : 'Reveal your total'}
             </Link>
           )}
-        </Link>
+        </div>
       ))}
       <Link to="/goals/estimate" className="card" style={{ display: 'block', textDecoration: 'none', color: 'inherit', marginTop: 14 }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>

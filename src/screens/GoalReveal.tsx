@@ -5,13 +5,13 @@ import { GoalGlyph } from '../components/icons'
 
 type Reveal = {
   name: string
-  target_cents: number
+  target_cents: number | null
   saved_cents: number
-  difference_cents: number
+  difference_cents: number | null
   payments_completed: number
   payments_missed: number
   duration_days: number
-  reveal_date: string
+  reveal_date: string | null
 }
 
 export default function GoalReveal() {
@@ -34,7 +34,8 @@ export default function GoalReveal() {
       .catch((e) => setError(e instanceof Error ? e.message : 'Could not reveal this goal.'))
   }, [id])
 
-  const under = data ? data.difference_cents < 0 : false
+  const isOpen = goal?.kind === 'open'
+  const under = data && data.difference_cents != null ? data.difference_cents < 0 : false
 
   return (
     <div className="screen">
@@ -69,33 +70,54 @@ export default function GoalReveal() {
           </p>
 
           <div className="card" style={{ marginTop: 22, textAlign: 'left' }}>
-            <Row label="Your target" value={money(data.target_cents)} />
+            {!isOpen && <Row label="Your target" value={money(data.target_cents ?? 0)} />}
             <Row label="What you stashed" value={money(data.saved_cents)} />
-            <Row label={under ? 'Under target' : 'Over target'} value={money(Math.abs(data.difference_cents))} />
+            {!isOpen && data.difference_cents != null && (
+              <Row label={under ? 'Under target' : 'Over target'} value={money(Math.abs(data.difference_cents))} />
+            )}
             <Row label="Payments completed" value={String(data.payments_completed)} />
             <Row label="Payments missed" value={String(data.payments_missed)} />
-            <Row label="Goal length" value={`${data.duration_days} days`} last />
+            <Row label={isOpen ? 'Days running' : 'Goal length'} value={`${data.duration_days} days`} last />
           </div>
 
-          <p className="muted" style={{ fontSize: 13, marginTop: 18, textAlign: 'left' }}>
+          {isOpen && (
+            <p className="muted" style={{ fontSize: 13, marginTop: 18, textAlign: 'left' }}>
+              No target on this one. This is everything you have put away in it so far.
+            </p>
+          )}
+          {!isOpen && <p className="muted" style={{ fontSize: 13, marginTop: 18, textAlign: 'left' }}>
             {under
               ? 'Random amounts do not always land on the number. This is where yours landed - the money is real and it is yours.'
               : 'Random amounts do not always land on the number. This is where yours landed, and it came in above your target.'}
-          </p>
+          </p>}
           <p className="muted" style={{ fontSize: 12, marginTop: 10, textAlign: 'left' }}>
             This total is the sum of the transfers you confirmed in stash., not a bank balance and not verified against your account.
           </p>
 
           <div style={{ display: 'grid', gap: 10, marginTop: 22 }}>
-            <Link to={`/goals/new?from=${goal?.id ?? ''}`} className="btn" style={{ display: 'block', textDecoration: 'none' }}>
+            {isOpen && (
+              <button
+                className="btn"
+                onClick={async () => { if (goal) { await archiveGoal(goal.id); nav('/goals') } }}
+              >
+                Close this goal
+              </button>
+            )}
+            <Link
+              to={`/goals/new?from=${goal?.id ?? ''}`}
+              className={isOpen ? 'btn ghost' : 'btn'}
+              style={{ display: 'block', textDecoration: 'none', color: isOpen ? 'var(--text)' : undefined }}
+            >
               Start another like this
             </Link>
-            <button
-              className="btn ghost"
-              onClick={async () => { if (goal) { await archiveGoal(goal.id); nav('/goals') } }}
-            >
-              Archive this goal
-            </button>
+            {!isOpen && (
+              <button
+                className="btn ghost"
+                onClick={async () => { if (goal) { await archiveGoal(goal.id); nav('/goals') } }}
+              >
+                Archive this goal
+              </button>
+            )}
           </div>
         </div>
       )}
