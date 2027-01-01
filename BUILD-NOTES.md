@@ -1,3 +1,9 @@
+## v0.1.9.2 - a proof has to be this payment
+
+- The date on the proof now counts, not just the amount. A transfer dated more than a week before today fails the match, so an old screenshot cannot be reused, and a proof with no readable date does not verify either.
+- When it does not line up, the sheet says why in plain words ("That transfer is more than a week old.") and sending it anyway marks the payment unverified rather than verified.
+- The streak now shows on the Goals screen too, so it is visible without going back to Home.
+
 ## v0.1.9.1 - proof needs a picture
 
 - "This is the transfer" stays disabled until a screenshot is picked, so a check cannot be marked verified with nothing behind it. Saying you cannot show it is still there, and that marks the payment unverified.

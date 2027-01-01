@@ -8,6 +8,30 @@ import { ArrowIcon, CheckIcon, GoalGlyph } from '../components/icons'
 
 const fmtDay = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' })
 
+// A proof has to be recent: a transfer from weeks ago is not proof of this
+// payment. One week back covers a payment confirmed a few days late.
+function proofIsRecent(date: string): boolean {
+  const d = new Date(date + 'T00:00:00')
+  if (Number.isNaN(d.getTime())) return false
+  const days = (Date.now() - d.getTime()) / 86400000
+  return days >= -1 && days <= 7
+}
+
+// What is wrong with what was read, in his words, or null when it lines up.
+function proofMismatch(read: { amount: string; date: string }, expected: number | null): string | null {
+  const cents = read.amount ? Math.round(Number(read.amount) * 100) : null
+  if (expected != null && (cents == null || cents !== expected)) {
+    return `That is not ${money(expected)}.`
+  }
+  if (read.date && !proofIsRecent(read.date)) {
+    return 'That transfer is more than a week old.'
+  }
+  if (!read.date) {
+    return 'There is no date on that.'
+  }
+  return null
+}
+
 export default function Home() {
   const [rows, setRows] = useState<HomeRow[]>([])
   const [settings, setSettings] = useState<Settings | null>(null)
@@ -143,8 +167,12 @@ export default function Home() {
       const readAmount = proofRead && proofRead.amount ? Math.round(Number(proofRead.amount) * 100) : null
       const readDate = proofRead && proofRead.date ? proofRead.date : null
       const expected = proof.row.amount_cents ?? 0
-      const matched = readAmount != null && Math.abs(readAmount - expected) === 0
-      await resolveCheck(proof.checkId, path, readAmount, readDate, matched, verified)
+      const amountOk = readAmount != null && readAmount === expected
+      // A proof is only good for the payment it shows: an old transfer cannot be
+      // reused, so a date more than a week before today fails the match too.
+      const dateOk = readDate != null && proofIsRecent(readDate)
+      const matched = amountOk && dateOk
+      await resolveCheck(proof.checkId, path, readAmount, readDate, matched, verified && matched)
       if (navigator.vibrate) navigator.vibrate(verified ? [12, 40, 12] : 20)
       setProof(null)
       await load()
@@ -339,10 +367,9 @@ export default function Home() {
                   value={proofRead.date}
                   onChange={(e) => setProofRead({ ...proofRead, date: e.target.value })}
                 />
-                {proofRead.amount && proof.row.amount_cents != null &&
-                  Math.round(Number(proofRead.amount) * 100) !== proof.row.amount_cents && (
-                    <p className="raise-error">That is not {money(proof.row.amount_cents, currency)}. Sending it anyway marks this payment unverified.</p>
-                  )}
+                {proofMismatch(proofRead, proof.row.amount_cents) && (
+                  <p className="raise-error">{proofMismatch(proofRead, proof.row.amount_cents)} Sending it anyway marks this payment unverified.</p>
+                )}
               </>
             )}
             {proofError && <p className="raise-error">{proofError}</p>}

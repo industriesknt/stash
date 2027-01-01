@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-import { listGoals, money, type Goal } from '../lib/api'
+import { listGoals, money, streakCount, type Goal } from '../lib/api'
 import { GoalGlyph, PlusIcon } from '../components/icons'
 import { Link } from 'react-router-dom'
 
@@ -9,10 +9,11 @@ export default function Goals() {
   const [goals, setGoals] = useState<Goal[]>([])
   const [error, setError] = useState('')
   const [loading, setLoading] = useState(true)
+  const [streak, setStreak] = useState(0)
 
   useEffect(() => {
-    void listGoals()
-      .then(setGoals)
+    void Promise.all([listGoals(), streakCount()])
+      .then(([gs, st]) => { setGoals(gs); setStreak(st) })
       .catch((e) => setError(e instanceof Error ? e.message : 'Could not load goals.'))
       .finally(() => setLoading(false))
   }, [])
@@ -26,6 +27,7 @@ export default function Goals() {
         </Link>
       </div>
       <p className="page-sub">What you are saving towards.</p>
+      {streak > 0 && <div className="streak" style={{ marginTop: -6, marginBottom: 12 }}>{streak} in a row</div>}
       {loading && <p className="empty">Loading…</p>}
       {error && <p className="muted center">{error}</p>}
       {!loading && goals.length === 0 && (
