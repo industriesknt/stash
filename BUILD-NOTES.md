@@ -1,3 +1,7 @@
+## v0.1.7.1 - About, without saying it twice
+
+- The About card was repeating the disclosure card underneath it word for word. Its middle line now just says it is not a bank and that he makes every transfer himself; the full disclosure stays where it was.
+- Nothing else changed.
 ## v0.1.7.0 - an About that says what this is
 
 - Settings has an About at the top of the page: what stash. is for, in four short lines. Blind savings: a goal, a rhythm you set, a random amount moved out of sight, and the total revealed on the date you chose.

@@ -63,9 +63,8 @@ export default function Settings() {
           the date you set.
         </p>
         <p style={{ margin: '0 0 10px', fontSize: 14, lineHeight: 1.45 }}>
-          No budgets, no charts, no advice. It does not hold your money and it does not move it:
-          you make every transfer yourself and confirm it here, and the total is the sum of what
-          you confirmed, not a bank balance.
+          No budgets, no charts, no advice. Not a bank either: you make every transfer yourself and
+          confirm it here.
         </p>
         <p className="muted" style={{ margin: 0, fontSize: 14, lineHeight: 1.45 }}>
           The point of blind is simple: if you can see the number, you spend the number.
