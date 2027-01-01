@@ -1,3 +1,7 @@
+## v0.4.0.1 - the calculator card is a slim row
+
+- The "How much could I save?" card on Goals was carrying too much height for a single link. Its padding is tighter, its second line is shorter and sits closer to the title, and the arrow stays on the right. It is about a third shorter and still a full-width tap target.
+
 ## v0.4.0.0 - open-ended goals
 
 - A goal does not have to have a number and a date any more. The goal editor asks first: "A target and a date" or "Open-ended". An open goal keeps its rhythm and its minimum and maximum, and nothing else.
