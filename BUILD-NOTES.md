@@ -1,3 +1,8 @@
+## v0.1.9.3 - dates read day first
+
+- The date on a proof is now shown and typed dd/mm/yyyy, always. The phone's own date picker follows the device locale and was rendering 01/12/2026 as 12/01/2026, which reads as the wrong day to anyone in Australia. The field is plain text in his order and converted to the stored date on the way in.
+- A date that cannot be read as dd/mm/yyyy is called out rather than guessed.
+
 ## v0.1.9.2 - a proof has to be this payment
 
 - The date on the proof now counts, not just the amount. A transfer dated more than a week before today fails the match, so an old screenshot cannot be reused, and a proof with no readable date does not verify either.

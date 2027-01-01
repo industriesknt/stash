@@ -8,6 +8,25 @@ import { ArrowIcon, CheckIcon, GoalGlyph } from '../components/icons'
 
 const fmtDay = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' })
 
+// Dates are shown and typed the way he writes them: day first, always. The
+// phone's own date picker follows the device's locale, which can flip to
+// month first, so this field is plain text in dd/mm/yyyy and converted here.
+function auDate(iso: string): string {
+  const m = iso.match(/^(\d{4})-(\d{2})-(\d{2})$/)
+  return m ? `${m[3]}/${m[2]}/${m[1]}` : iso
+}
+
+function auToIso(text: string): string | null {
+  const m = text.trim().match(/^(\d{1,2})\/(\d{1,2})\/(\d{4})$/)
+  if (!m) return null
+  const day = Number(m[1])
+  const month = Number(m[2])
+  const year = Number(m[3])
+  const d = new Date(Date.UTC(year, month - 1, day))
+  if (d.getUTCDate() !== day || d.getUTCMonth() !== month - 1) return null
+  return `${year}-${String(month).padStart(2, '0')}-${String(day).padStart(2, '0')}`
+}
+
 // A proof has to be recent: a transfer from weeks ago is not proof of this
 // payment. One week back covers a payment confirmed a few days late.
 function proofIsRecent(date: string): boolean {
@@ -23,11 +42,12 @@ function proofMismatch(read: { amount: string; date: string }, expected: number 
   if (expected != null && (cents == null || cents !== expected)) {
     return `That is not ${money(expected)}.`
   }
-  if (read.date && !proofIsRecent(read.date)) {
-    return 'That transfer is more than a week old.'
+  const iso = auToIso(read.date)
+  if (!iso) {
+    return 'That date needs to be dd/mm/yyyy.'
   }
-  if (!read.date) {
-    return 'There is no date on that.'
+  if (!proofIsRecent(iso)) {
+    return 'That transfer is more than a week old.'
   }
   return null
 }
@@ -146,7 +166,7 @@ export default function Home() {
       const read = await readProof(file)
       setProofRead({
         amount: read.amount_cents != null ? (read.amount_cents / 100).toFixed(2) : '',
-        date: read.date ?? '',
+        date: read.date ? auDate(read.date) : '',
         ambiguous: read.ambiguous,
       })
     } catch {
@@ -165,7 +185,7 @@ export default function Home() {
       let path: string | null = null
       if (proofPhoto) path = await uploadProof(proof.row.period_id!, proofPhoto)
       const readAmount = proofRead && proofRead.amount ? Math.round(Number(proofRead.amount) * 100) : null
-      const readDate = proofRead && proofRead.date ? proofRead.date : null
+      const readDate = proofRead && proofRead.date ? auToIso(proofRead.date) : null
       const expected = proof.row.amount_cents ?? 0
       const amountOk = readAmount != null && readAmount === expected
       // A proof is only good for the payment it shows: an old transfer cannot be
@@ -363,7 +383,8 @@ export default function Home() {
                 <label className="raise-label" style={{ marginTop: 10 }}>Date</label>
                 <input
                   className="raise-input"
-                  type="date"
+                  inputMode="numeric"
+                  placeholder="dd/mm/yyyy"
                   value={proofRead.date}
                   onChange={(e) => setProofRead({ ...proofRead, date: e.target.value })}
                 />
