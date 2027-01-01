@@ -1,3 +1,7 @@
+## v0.1.9.8 - the words match the one way in
+
+- The proof sheet's line said "Snap the transaction", which described the button that is no longer there. It now says "Upload a screenshot of the transaction from your bank app - the amount and the date are enough."
+
 ## v0.1.9.7 - upload only
 
 - "Take a photo" is gone. A proof is a bank screenshot, and that is already in the photo library, so the sheet has one way in: "Upload a photo".

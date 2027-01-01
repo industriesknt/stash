@@ -359,7 +359,7 @@ export default function Home() {
           <div className="raise-sheet" onClick={(e) => e.stopPropagation()}>
             <div className="raise-title">Prove this one</div>
             <p className="muted" style={{ margin: '0 0 14px', fontSize: 14 }}>
-              Every so often stash. asks for proof. Snap the transaction in your bank app's history - the amount and the date are enough.
+              Every so often stash. asks for proof. Upload a screenshot of the transaction from your bank app - the amount and the date are enough.
             </p>
             {proofPreview ? (
               <div className="proof-drop">
