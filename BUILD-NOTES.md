@@ -1,3 +1,7 @@
+## v0.1.9.1 - proof needs a picture
+
+- "This is the transfer" stays disabled until a screenshot is picked, so a check cannot be marked verified with nothing behind it. Saying you cannot show it is still there, and that marks the payment unverified.
+
 ## v0.1.9.0 - proof, now and then
 
 - Every so often a payment asks for proof instead of just a tap. The dice are rolled in the database when he confirms, so the app cannot see the odds, predict a check or skip one.

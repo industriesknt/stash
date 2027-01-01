@@ -349,7 +349,7 @@ export default function Home() {
             <button
               className="btn primary"
               style={{ marginTop: 14 }}
-              disabled={proofBusy || proofReading}
+              disabled={proofBusy || proofReading || !proofPhoto}
               onClick={() => void sendProof(true)}
             >
               {proofBusy ? 'Sending…' : 'This is the transfer'}
