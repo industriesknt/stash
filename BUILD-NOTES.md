@@ -1,3 +1,12 @@
+## v0.1.9.0 - proof, now and then
+
+- Every so often a payment asks for proof instead of just a tap. The dice are rolled in the database when he confirms, so the app cannot see the odds, predict a check or skip one.
+- The proof is a screenshot of the transaction in his bank app's history. The amount and date are read on the phone, and he sees both before they count - a blank field beats a guessed figure, same rule as the receipt reader.
+- Matching amount means verified. Saying he cannot show it, or sending a figure that is not the payment, marks it unverified.
+- A payment waiting on proof cannot be confirmed again, and it cannot be undone, so the check cannot be cleared by starting over.
+- Home shows the streak: consecutive payments made, counting back from the newest finished one. A payment still due today is not a break; a missed or unverified one is.
+- Proof photos go to his own folder in a private bucket; nobody else can list or read them.
+
 ## v0.1.8.2 - the name never clips
 
 - Goal names now wrap to a second line instead of being cut off ("Annual savi..."). The row got 8px of padding back too. Long names stay readable next to the tappable amount.

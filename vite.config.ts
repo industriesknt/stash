@@ -28,6 +28,10 @@ export default defineConfig({
       workbox: {
         navigateFallback: 'index.html',
         globPatterns: ['**/*.{js,css,html,png,svg,woff2}'],
+        // The proof reader is fetched on first use, not precached: the language
+        // data and the wasm core are megabytes and most visits never read a photo.
+        globIgnores: ['tessdata/**', 'tesseract/**', 'tesseract-core/**'],
+        maximumFileSizeToCacheInBytes: 4 * 1024 * 1024,
       },
     }),
   ],

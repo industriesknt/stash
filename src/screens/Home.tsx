@@ -1,5 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { confirmPeriods, confirmPeriodsRaised, homeState, loadSettings, money, undoConfirm, type HomeRow, type Settings } from '../lib/api'
+import {
+  confirmPeriodsGated, homeState, loadSettings, money, pendingCheck, resolveCheck, streakCount,
+  undoConfirm, uploadProof, type HomeRow, type Settings,
+} from '../lib/api'
+import { readProof } from '../lib/read'
 import { ArrowIcon, CheckIcon, GoalGlyph } from '../components/icons'
 
 const fmtDay = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' })
@@ -15,11 +19,20 @@ export default function Home() {
   const [raiseValue, setRaiseValue] = useState('')
   const [raiseBusy, setRaiseBusy] = useState(false)
   const [raiseError, setRaiseError] = useState('')
+  const [streak, setStreak] = useState(0)
+  const [proof, setProof] = useState<{ row: HomeRow; checkId: string } | null>(null)
+  const [proofPhoto, setProofPhoto] = useState<Blob | null>(null)
+  const [proofPreview, setProofPreview] = useState('')
+  const [proofReading, setProofReading] = useState(false)
+  const [proofRead, setProofRead] = useState<{ amount: string; date: string; ambiguous: boolean } | null>(null)
+  const [proofBusy, setProofBusy] = useState(false)
+  const [proofError, setProofError] = useState('')
   const undoTimer = useRef<number | null>(null)
 
   const load = useCallback(async () => {
     try {
-      const [s, h] = await Promise.all([loadSettings(), homeState()])
+      const [s, h, st] = await Promise.all([loadSettings(), homeState(), streakCount()])
+      setStreak(st)
       setSettings(s)
       setRows(h)
       setSelected(new Set())
@@ -50,17 +63,96 @@ export default function Home() {
     })
   }
 
+  // Every confirm goes through the gate. Most payments go straight through; the
+  // database can stop one and ask for proof instead, and the app has no way to
+  // know in advance which one.
   async function confirm() {
-    const ids = selectedDue.map((r) => r.period_id!).filter(Boolean)
-    if (!ids.length) return
-    const label = selectedDue.length === 1 ? selectedDue[0].name : `${selectedDue.length} payments`
-    const n = await confirmPeriods(ids)
-    if (n === 0) return
-    if (navigator.vibrate) navigator.vibrate([12, 40, 12])
-    setUndo({ ids, label })
-    if (undoTimer.current) window.clearTimeout(undoTimer.current)
-    undoTimer.current = window.setTimeout(() => setUndo(null), 10000)
-    await load()
+    const picked = selectedDue.filter((r) => r.period_id)
+    if (!picked.length) return
+    const ids = picked.map((r) => r.period_id!)
+    const amounts = picked.map((r) => r.amount_cents ?? 0)
+    const label = picked.length === 1 ? picked[0].name : `${picked.length} payments`
+    try {
+      const results = await confirmPeriodsGated(ids, amounts)
+      const done = results.filter((r) => !r.needs_proof)
+      const stopped = results.filter((r) => r.needs_proof)
+      if (done.length) {
+        if (navigator.vibrate) navigator.vibrate([12, 40, 12])
+        setUndo({ ids: done.map((r) => r.period_id), label })
+        if (undoTimer.current) window.clearTimeout(undoTimer.current)
+        undoTimer.current = window.setTimeout(() => setUndo(null), 10000)
+      }
+      if (stopped.length) {
+        const row = picked.find((r) => r.period_id === stopped[0].period_id)!
+        await openProof(row)
+      }
+      setSelected(new Set())
+      await load()
+    } catch (e) {
+      setError(e instanceof Error ? e.message : 'Could not confirm that.')
+    }
+  }
+
+  async function openProof(row: HomeRow) {
+    if (!row.period_id) return
+    setProofError('')
+    setProofPhoto(null)
+    setProofPreview('')
+    setProofRead(null)
+    try {
+      const check = await pendingCheck(row.period_id)
+      if (!check) {
+        setError('That payment is waiting on a proof that is not there. Try again.')
+        return
+      }
+      setProof({ row, checkId: check.id })
+    } catch (e) {
+      setProofError(e instanceof Error ? e.message : 'Could not open the proof.')
+    }
+  }
+
+  async function onProofPhoto(file: File | null) {
+    if (!file) return
+    setProofPhoto(file)
+    setProofPreview(URL.createObjectURL(file))
+    setProofReading(true)
+    setProofError('')
+    setProofRead(null)
+    try {
+      const read = await readProof(file)
+      setProofRead({
+        amount: read.amount_cents != null ? (read.amount_cents / 100).toFixed(2) : '',
+        date: read.date ?? '',
+        ambiguous: read.ambiguous,
+      })
+    } catch {
+      setProofError('Could not read that photo. You can type it in, or say you cannot show it.')
+      setProofRead({ amount: '', date: '', ambiguous: false })
+    } finally {
+      setProofReading(false)
+    }
+  }
+
+  async function sendProof(verified: boolean) {
+    if (!proof) return
+    setProofBusy(true)
+    setProofError('')
+    try {
+      let path: string | null = null
+      if (proofPhoto) path = await uploadProof(proof.row.period_id!, proofPhoto)
+      const readAmount = proofRead && proofRead.amount ? Math.round(Number(proofRead.amount) * 100) : null
+      const readDate = proofRead && proofRead.date ? proofRead.date : null
+      const expected = proof.row.amount_cents ?? 0
+      const matched = readAmount != null && Math.abs(readAmount - expected) === 0
+      await resolveCheck(proof.checkId, path, readAmount, readDate, matched, verified)
+      if (navigator.vibrate) navigator.vibrate(verified ? [12, 40, 12] : 20)
+      setProof(null)
+      await load()
+    } catch (e) {
+      setProofError(e instanceof Error ? e.message : 'Could not send that.')
+    } finally {
+      setProofBusy(false)
+    }
   }
 
   // Tapping the amount opens the extra contribution sheet. The random amount is
@@ -86,18 +178,22 @@ export default function Home() {
     setRaiseBusy(true)
     setRaiseError('')
     try {
-      const n = await confirmPeriodsRaised([raise.period_id], [cents])
-      if (n === 0) {
+      const results = await confirmPeriodsGated([raise.period_id], [cents])
+      const row = raise
+      const stopped = results.some((r) => r.needs_proof)
+      setRaise(null)
+      if (stopped) {
+        await openProof(row)
+      } else if (results.length) {
+        if (navigator.vibrate) navigator.vibrate([12, 40, 12])
+        const label = `${row.name} at ${money(cents, currency)}`
+        setUndo({ ids: [row.period_id!], label })
+        if (undoTimer.current) window.clearTimeout(undoTimer.current)
+        undoTimer.current = window.setTimeout(() => setUndo(null), 10000)
+      } else {
         setRaiseError('That payment has already gone through.')
         return
       }
-      if (navigator.vibrate) navigator.vibrate([12, 40, 12])
-      const ids = [raise.period_id]
-      const label = `${raise.name} at ${money(cents, currency)}`
-      setRaise(null)
-      setUndo({ ids, label })
-      if (undoTimer.current) window.clearTimeout(undoTimer.current)
-      undoTimer.current = window.setTimeout(() => setUndo(null), 10000)
       await load()
     } catch (e) {
       setRaiseError(e instanceof Error ? e.message : 'Could not confirm that.')
@@ -126,6 +222,7 @@ export default function Home() {
         <div className="total-label">Total due today</div>
         <div className="total-amount">{money(totalDue, currency)}</div>
         <div className="total-sub">{due.length === 0 ? 'Nothing outstanding' : `${due.length} payment${due.length === 1 ? '' : 's'} waiting`}</div>
+        {streak > 0 && <div className="streak">{streak} in a row</div>}
       </div>
 
       {error && <p className="muted center">{error}</p>}
@@ -203,6 +300,70 @@ export default function Home() {
             </>
           )}
         </>
+      )}
+
+      {proof && (
+        <div className="raise-scrim" onClick={() => { if (!proofBusy) setProof(null) }}>
+          <div className="raise-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="raise-title">Prove this one</div>
+            <p className="muted" style={{ margin: '0 0 14px', fontSize: 14 }}>
+              Every so often stash. asks for proof. Snap the transaction in your bank app's history - the amount and the date are enough.
+            </p>
+            <label className="proof-drop">
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                style={{ display: 'none' }}
+                onChange={(e) => void onProofPhoto(e.target.files?.[0] ?? null)}
+              />
+              {proofPreview
+                ? <img src={proofPreview} alt="The proof you picked" className="proof-thumb" />
+                : <span>{proofPhoto ? 'Reading…' : 'Take a photo'}</span>}
+            </label>
+            {proofReading && <p className="muted" style={{ fontSize: 13 }}>Reading the amount and date…</p>}
+            {proofRead && (
+              <>
+                <label className="raise-label">Amount</label>
+                <input
+                  className="raise-input"
+                  inputMode="decimal"
+                  placeholder="Not read"
+                  value={proofRead.amount}
+                  onChange={(e) => setProofRead({ ...proofRead, amount: e.target.value })}
+                />
+                <label className="raise-label" style={{ marginTop: 10 }}>Date</label>
+                <input
+                  className="raise-input"
+                  type="date"
+                  value={proofRead.date}
+                  onChange={(e) => setProofRead({ ...proofRead, date: e.target.value })}
+                />
+                {proofRead.amount && proof.row.amount_cents != null &&
+                  Math.round(Number(proofRead.amount) * 100) !== proof.row.amount_cents && (
+                    <p className="raise-error">That is not {money(proof.row.amount_cents, currency)}. Sending it anyway marks this payment unverified.</p>
+                  )}
+              </>
+            )}
+            {proofError && <p className="raise-error">{proofError}</p>}
+            <button
+              className="btn primary"
+              style={{ marginTop: 14 }}
+              disabled={proofBusy || proofReading}
+              onClick={() => void sendProof(true)}
+            >
+              {proofBusy ? 'Sending…' : 'This is the transfer'}
+            </button>
+            <button
+              className="link muted"
+              style={{ marginTop: 10, width: '100%' }}
+              disabled={proofBusy}
+              onClick={() => void sendProof(false)}
+            >
+              I can't show it
+            </button>
+          </div>
+        </div>
       )}
 
       {raise && (

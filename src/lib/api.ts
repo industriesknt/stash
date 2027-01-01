@@ -34,6 +34,7 @@ export type HomeRow = {
   period_id: string | null
   period_status: 'due' | 'transferred' | 'missed' | null
   next_due: string | null
+  proof_status: 'verified' | 'unverified' | null
 }
 
 export type Settings = {
@@ -78,6 +79,67 @@ export async function confirmPeriodsRaised(ids: string[], amounts: number[]): Pr
   const { data, error } = await supabase.rpc('confirm_periods_raised', { p_period_ids: ids, p_amounts: amounts })
   if (error) throw error
   return (data as number) ?? 0
+}
+
+// Confirming through the gate: the database rolls the dice on each payment. A
+// payment that comes back needs_proof was NOT confirmed and now waits on proof.
+export type GatedConfirm = { period_id: string; needs_proof: boolean }
+
+export async function confirmPeriodsGated(ids: string[], amounts: number[]): Promise<GatedConfirm[]> {
+  const { data, error } = await supabase.rpc('confirm_periods_gated', { p_period_ids: ids, p_amounts: amounts })
+  if (error) throw error
+  return (data as GatedConfirm[]) ?? []
+}
+
+export async function streakCount(): Promise<number> {
+  const { data, error } = await supabase.rpc('streak')
+  if (error) throw error
+  return (data as number) ?? 0
+}
+
+export type SpotCheck = { id: string; period_id: string; status: string }
+
+export async function pendingCheck(periodId: string): Promise<SpotCheck | null> {
+  const { data, error } = await supabase
+    .from('spot_checks')
+    .select('id, period_id, status')
+    .eq('period_id', periodId)
+    .eq('status', 'pending')
+    .maybeSingle()
+  if (error) throw error
+  return (data as SpotCheck) ?? null
+}
+
+// The proof photo goes to his own folder in a private bucket, named after the
+// payment so a check can always be traced back to what it was proving.
+export async function uploadProof(periodId: string, photo: Blob): Promise<string> {
+  const { data: userData } = await supabase.auth.getUser()
+  const userId = userData.user?.id
+  if (!userId) throw new Error('not signed in')
+  const ext = photo.type.includes('png') ? 'png' : 'jpg'
+  const path = `${userId}/${periodId}.${ext}`
+  const { error } = await supabase.storage.from('stash-proofs').upload(path, photo, { upsert: true, contentType: photo.type })
+  if (error) throw error
+  return path
+}
+
+export async function resolveCheck(
+  checkId: string,
+  proofPath: string | null,
+  readAmount: number | null,
+  readDate: string | null,
+  matched: boolean,
+  verified: boolean,
+): Promise<void> {
+  const { error } = await supabase.rpc('resolve_spot_check', {
+    p_check: checkId,
+    p_proof_path: proofPath,
+    p_read_amount: readAmount,
+    p_read_date: readDate,
+    p_matched: matched,
+    p_verified: verified,
+  })
+  if (error) throw error
 }
 
 export async function undoConfirm(ids: string[]): Promise<number> {
