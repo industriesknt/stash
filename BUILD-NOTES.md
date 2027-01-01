@@ -1,3 +1,7 @@
+## v0.1.9.7 - upload only
+
+- "Take a photo" is gone. A proof is a bank screenshot, and that is already in the photo library, so the sheet has one way in: "Upload a photo".
+
 ## v0.1.9.6 - upload a photo, not just take one
 
 - The proof sheet now offers both: "Take a photo" opens the camera, "Upload a photo" opens the photo library - which is where a bank screenshot already is. Same read, same confirm, either way.

@@ -367,19 +367,10 @@ export default function Home() {
               </div>
             ) : (
               <div className="proof-actions">
+                {/* Upload only: a bank screenshot is already in the photo
+                    library, so the camera is not the way in. No capture flag,
+                    which is what makes a phone open the library. */}
                 <label className="proof-btn">
-                  <input
-                    type="file"
-                    accept="image/*"
-                    capture="environment"
-                    style={{ display: 'none' }}
-                    onChange={(e) => void onProofPhoto(e.target.files?.[0] ?? null)}
-                  />
-                  Take a photo
-                </label>
-                <label className="proof-btn">
-                  {/* no capture: this opens the photo library, which is where a
-                      bank screenshot already is */}
                   <input
                     type="file"
                     accept="image/*"
