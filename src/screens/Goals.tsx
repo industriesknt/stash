@@ -56,6 +56,16 @@ export default function Goals() {
           )}
         </Link>
       ))}
+      <Link to="/goals/estimate" className="card" style={{ display: 'block', textDecoration: 'none', color: 'inherit', marginTop: 14 }}>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
+          <div>
+            <div className="goal-name">How much could I save?</div>
+            <div className="goal-meta">Put in your spare money and slide to see what it adds up to.</div>
+          </div>
+          <span className="goal-amount">→</span>
+        </div>
+      </Link>
+
       {!loading && goals.length > 0 && (
         <Link to="/goals/new" className="btn ghost" style={{ display: 'block', marginTop: 14, textDecoration: 'none', color: 'var(--text)' }}>New goal</Link>
       )}

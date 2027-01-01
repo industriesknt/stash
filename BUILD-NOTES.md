@@ -1,3 +1,9 @@
+## v0.2.1.0 - how much could I save
+
+- Goals has a new card: "How much could I save?" One screen. Type what is left over each week, slide how much of it goes to stash, pick 3 months / 6 months / a year, and the number moves as you slide.
+- It shows the middle of the range honestly and the low and high it could land between, with a line saying why: each payment is a random amount, so the total spreads, and the longer you go the tighter it gets.
+- It is a projection and nothing else: it reads no goal, no payment and no total. His real blind total is not involved.
+
 ## v0.2.0.1 - the label caught up
 
 - The version label inside the app had been showing 0.1.9.1 since that build, while the builds after it shipped their changes - the label file was not being bumped, so every later version was published under an old number. It is bumped properly from here and the label now reads 0.2.0.1. Nothing else changed in this build.

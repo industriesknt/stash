@@ -6,6 +6,7 @@ import Home from './screens/Home'
 import Goals from './screens/Goals'
 import GoalEditor from './screens/GoalEditor'
 import GoalReveal from './screens/GoalReveal'
+import Estimate from './screens/Estimate'
 import Activity from './screens/Activity'
 import Settings from './screens/Settings'
 import SignIn from './screens/SignIn'
@@ -45,6 +46,7 @@ export default function App() {
       <Routes>
         <Route path="/" element={<Home />} />
         <Route path="/goals" element={<Goals />} />
+        <Route path="/goals/estimate" element={<Estimate />} />
         <Route path="/goals/new" element={<GoalEditor />} />
         <Route path="/goals/:id" element={<GoalEditor />} />
         <Route path="/goals/:id/reveal" element={<GoalReveal />} />
