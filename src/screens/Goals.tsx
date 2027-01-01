@@ -70,8 +70,8 @@ export default function Goals() {
       <Link to="/goals/estimate" className="card" style={{ display: 'block', textDecoration: 'none', color: 'inherit', marginTop: 14, padding: '11px 14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: 12 }}>
           <div>
-            <div className="goal-name">How much could I save?</div>
-            <div className="goal-meta" style={{ fontSize: 12, lineHeight: 1.25, marginTop: 1 }}>See what your spare money adds up to.</div>
+            <div className="goal-name" style={{ fontSize: 14, lineHeight: 1.2 }}>How much could I save?</div>
+            <div className="goal-meta" style={{ fontSize: 11.5, lineHeight: 1.25, marginTop: 1 }}>See what your spare money adds up to.</div>
           </div>
           <span className="goal-amount">→</span>
         </div>

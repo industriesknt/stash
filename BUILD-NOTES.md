@@ -1,3 +1,7 @@
+## v0.4.0.2 - the calculator card's title is smaller
+
+- The "How much could I save?" title on that card drops from 16px to 14px, and its line underneath to 11.5px, so the row reads as a quiet link rather than a heading. Same height, same tap target.
+
 ## v0.4.0.1 - the calculator card is a slim row
 
 - The "How much could I save?" card on Goals was carrying too much height for a single link. Its padding is tighter, its second line is shorter and sits closer to the title, and the arrow stays on the right. It is about a third shorter and still a full-width tap target.
