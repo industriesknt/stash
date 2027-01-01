@@ -1,3 +1,7 @@
+## v0.2.1.1 - the slider is stash's colour
+
+- The calculator's slider was the browser's default blue. It now uses the app's own accent, so it does not look borrowed.
+
 ## v0.2.1.0 - how much could I save
 
 - Goals has a new card: "How much could I save?" One screen. Type what is left over each week, slide how much of it goes to stash, pick 3 months / 6 months / a year, and the number moves as you slide.
