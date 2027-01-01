@@ -25,6 +25,15 @@ const SUGGESTIONS = [
   { name: 'Christmas', icon: 'gift', days: 90 },
 ]
 
+function todayIso(): string {
+  const d = new Date()
+  return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`
+}
+
+function fmtDate(d: string): string {
+  return new Date(d + 'T00:00:00').toLocaleDateString('en-AU', { day: 'numeric', month: 'short', year: 'numeric' })
+}
+
 export default function GoalEditor() {
   const { id } = useParams()
   const [params] = useSearchParams()
@@ -64,6 +73,13 @@ export default function GoalEditor() {
   const minCents = Math.round(Number(min || 0) * 100) || rec.min
   const maxCents = Math.round(Number(max || 0) * 100) || rec.max
   const rangeMid = Math.round((minCents + maxCents) / 2)
+  // what is still to come from today, so the check is honest for a goal already
+  // running as well as a brand new one
+  const leftToPay = useMemo(
+    () => scheduledPayments(start > todayIso() ? start : todayIso(), end, freq, freq === 'weekly' ? payDay : null),
+    [start, end, freq, payDay],
+  )
+  const shortfall = Math.max(0, targetCents - maxCents * leftToPay)
   const invalid = !name.trim() || targetCents <= 0 || end < start || maxCents < minCents
 
   async function save() {
@@ -214,9 +230,22 @@ export default function GoalEditor() {
             Use the recommended range
           </button>
           <p className="goal-meta" style={{ marginBottom: 0 }}>
-            That range averages {money(rangeMid)} a payment. Your target is an expected outcome, not a guarantee:
-            random amounts can finish above or below it.
+            That range averages {money(rangeMid)} a payment. stash. aims each payment at what is still needed, so
+            an achievable goal lands on its target.
           </p>
+          {shortfall > 0 && (
+            <p className="goal-warning" style={{ marginBottom: 0 }}>
+              At {money(maxCents)} max a {freq === 'daily' ? 'day' : 'week'} you will reach{' '}
+              {money(maxCents * leftToPay)} by {fmtDate(end)} - not {money(targetCents)}. Raise the maximum,
+              add payments, or move the date.
+            </p>
+          )}
+          {shortfall <= 0 && minCents * leftToPay > targetCents && (
+            <p className="goal-warning" style={{ marginBottom: 0 }}>
+              Even at {money(minCents)} a {freq === 'daily' ? 'day' : 'week'} you would pass {money(targetCents)} by{' '}
+              {fmtDate(end)} - {money(minCents * leftToPay)} in all.
+            </p>
+          )}
         </div>
 
         {error && <p className="muted">{error}</p>}

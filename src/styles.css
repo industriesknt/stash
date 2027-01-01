@@ -179,3 +179,9 @@ input:focus, select:focus { outline: none; border-color: var(--border-selected);
 
 /* the slider follows the app's own colour, not the browser's default blue */
 input[type='range'] { accent-color: var(--accent); }
+
+/* a goal that cannot reach its target says so, in the card */
+.goal-warning {
+  display: block; margin-top: 8px; font-size: 12.5px; line-height: 1.4;
+  color: #F0B37E;
+}

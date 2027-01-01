@@ -320,6 +320,12 @@ export default function Home() {
                       {!r.due_today && r.next_due ? ` · next ${fmtDay(r.next_due)}` : ''}
                       {isDone ? ' · Transferred' : ''}
                     </span>
+                    {!r.reachable && (
+                      <span className="goal-warning">
+                        At {money(r.max_cents, currency)} max a {r.frequency === 'daily' ? 'day' : 'week'} this reaches{' '}
+                        {money(r.reach_at_max, currency)} by {fmtDay(r.target_date)} - not {money(r.target_cents, currency)}.
+                      </span>
+                    )}
                   </span>
                 </button>
                 {isDone ? (

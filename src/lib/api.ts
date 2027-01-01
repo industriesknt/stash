@@ -35,6 +35,12 @@ export type HomeRow = {
   period_status: 'due' | 'transferred' | 'missed' | null
   next_due: string | null
   proof_status: 'verified' | 'unverified' | null
+  payments_left: number
+  reach_at_max: number
+  reachable: boolean
+  target_cents: number
+  target_date: string
+  max_cents: number
 }
 
 export type Settings = {

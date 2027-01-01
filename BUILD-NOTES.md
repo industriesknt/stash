@@ -1,3 +1,11 @@
+## v0.3.0.0 - goals that actually get there, and a warning when they can't
+
+- Payments are aimed now. Each one is drawn around what is still needed divided by the payments left, staying random inside his own minimum and maximum. Early payments sit near the average, and as payments land the aim moves to pull the total back to the target, so an achievable goal finishes on target instead of drifting by luck.
+- The blind rule is untouched: the aiming reads the running total inside the database and never shows it.
+- A goal that cannot reach its target says so on Home, in plain words: "At $40.00 max a week this reaches $1,040.00 by Fri, 25 Jun - not $3,750.00."
+- The goal editor checks as he types, on a new goal or when he changes an existing one: the same warning, plus a line when even the minimum would overshoot the target.
+- Nothing is blocked - it is his goal - but he can no longer set one up that quietly cannot work.
+
 ## v0.2.1.1 - the slider is stash's colour
 
 - The calculator's slider was the browser's default blue. It now uses the app's own accent, so it does not look borrowed.
