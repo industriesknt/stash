@@ -5,6 +5,7 @@ import {
   scheduledPayments, updateGoal, type Goal,
 } from '../lib/api'
 import { GoalGlyph } from '../components/icons'
+import { auDate, auToIso } from '../lib/dates'
 import { useEffect } from 'react'
 
 const DAYS = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
@@ -45,6 +46,12 @@ export default function GoalEditor() {
   const [target, setTarget] = useState('1000')
   const [start, setStart] = useState(today())
   const [end, setEnd] = useState(addDays(today(), 365))
+  // what is in the boxes, in his order; the ISO values above are what is saved
+  const [startText, setStartText] = useState(auDate(today()))
+  const [endText, setEndText] = useState(auDate(addDays(today(), 365)))
+
+  function putStart(iso: string) { setStart(iso); setStartText(auDate(iso)) }
+  function putEnd(iso: string) { setEnd(iso); setEndText(auDate(iso)) }
   const [freq, setFreq] = useState<'daily' | 'weekly'>('daily')
   const [payDay, setPayDay] = useState<number>(new Date().getDay())
   const [min, setMin] = useState('')
@@ -60,7 +67,7 @@ export default function GoalEditor() {
       if (!g) return
       if (id) setExisting(g)
       setName(g.name); setIcon(g.icon); setTarget(String(g.target_cents / 100))
-      setStart(g.start_date); setEnd(g.target_date); setFreq(g.frequency)
+      putStart(g.start_date); putEnd(g.target_date); setFreq(g.frequency)
       setPayDay(g.pay_day ?? new Date().getDay())
       setMin(String(g.min_cents / 100)); setMax(String(g.max_cents / 100))
     })
@@ -80,7 +87,8 @@ export default function GoalEditor() {
     [start, end, freq, payDay],
   )
   const shortfall = Math.max(0, targetCents - maxCents * leftToPay)
-  const invalid = !name.trim() || targetCents <= 0 || end < start || maxCents < minCents
+  const datesRead = auToIso(startText) !== null && auToIso(endText) !== null
+  const invalid = !name.trim() || targetCents <= 0 || !datesRead || end < start || maxCents < minCents
 
   async function save() {
     setBusy(true); setError('')
@@ -116,7 +124,7 @@ export default function GoalEditor() {
                 key={s.name}
                 className="link"
                 style={{ border: '1px solid var(--border)', borderRadius: 999, padding: '8px 14px' }}
-                onClick={() => { setName(s.name); setIcon(s.icon); setEnd(addDays(start, s.days)) }}
+                onClick={() => { setName(s.name); setIcon(s.icon); putEnd(addDays(start, s.days)) }}
               >
                 {s.name}
               </button>
@@ -156,11 +164,29 @@ export default function GoalEditor() {
         <div style={{ display: 'flex', gap: 10 }}>
           <label style={{ flex: 1 }}>
             <span className="goal-meta">Start</span>
-            <input type="date" value={start} onChange={(e) => setStart(e.target.value)} />
+            <input
+              inputMode="numeric"
+              placeholder="dd/mm/yyyy"
+              value={startText}
+              onChange={(e) => {
+                setStartText(e.target.value)
+                const iso = auToIso(e.target.value)
+                if (iso) setStart(iso)
+              }}
+            />
           </label>
           <label style={{ flex: 1 }}>
             <span className="goal-meta">Finish</span>
-            <input type="date" value={end} onChange={(e) => setEnd(e.target.value)} />
+            <input
+              inputMode="numeric"
+              placeholder="dd/mm/yyyy"
+              value={endText}
+              onChange={(e) => {
+                setEndText(e.target.value)
+                const iso = auToIso(e.target.value)
+                if (iso) setEnd(iso)
+              }}
+            />
           </label>
         </div>
 
@@ -170,7 +196,7 @@ export default function GoalEditor() {
               key={d}
               className="link"
               style={{ border: '1px solid var(--border)', borderRadius: 999, padding: '8px 12px' }}
-              onClick={() => setEnd(addDays(start, d - 1))}
+              onClick={() => putEnd(addDays(start, d - 1))}
             >
               {d} days
             </button>
@@ -249,7 +275,8 @@ export default function GoalEditor() {
         </div>
 
         {error && <p className="muted">{error}</p>}
-        {invalid && <p className="goal-meta">Check the name, amount and dates.</p>}
+        {!datesRead && <p className="goal-meta">Dates go in as dd/mm/yyyy.</p>}
+        {invalid && datesRead && <p className="goal-meta">Check the name, amount and dates.</p>}
 
         <button className="btn" disabled={invalid || busy} onClick={() => void save()}>
           {busy ? 'Saving…' : existing ? 'Save changes' : 'Create goal'}

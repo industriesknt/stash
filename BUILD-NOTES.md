@@ -1,3 +1,7 @@
+## v0.3.0.1 - the goal dates read day first too
+
+- The Start and Finish boxes in the goal editor were the phone's own date pickers, so they could show 06/29/2027 - month first - the same problem the proof date had. Both are dd/mm/yyyy text now, converted to the stored date on the way in, and the editor says so plainly if a date cannot be read.
+
 ## v0.3.0.0 - goals that actually get there, and a warning when they can't
 
 - Payments are aimed now. Each one is drawn around what is still needed divided by the payments left, staying random inside his own minimum and maximum. Early payments sit near the average, and as payments land the aim moves to pull the total back to the target, so an achievable goal finishes on target instead of drifting by luck.
