@@ -112,3 +112,44 @@ input:focus, select:focus { outline: none; border-color: var(--border-selected);
 .btn { background: var(--accent); color: #101412; font-weight: 600; border-radius: 14px; padding: 14px 18px; width: 100%; text-align: center; }
 .btn.ghost { background: transparent; border: 1px solid var(--border); color: var(--text); }
 .version { color: var(--muted); font-size: 12px; text-align: center; padding: 24px 0 8px; }
+
+/* ---------- raising a payment ---------- */
+
+.goal-select {
+  display: flex; align-items: center; gap: 14px;
+  flex: 1; min-width: 0;
+  background: none; border: 0; padding: 0;
+  text-align: left; color: inherit; font: inherit;
+}
+.goal-amount-btn {
+  font-size: 17px; font-weight: 600; color: var(--amount);
+  background: var(--surface-2); border: 1px solid var(--border);
+  border-radius: 10px; padding: 6px 10px; flex: none;
+}
+.goal-amount-btn:active { transform: scale(0.97); }
+.checkbox { background: none; padding: 0; }
+
+.raise-scrim {
+  position: fixed; inset: 0; background: rgba(0,0,0,0.55);
+  display: flex; align-items: flex-end; z-index: 50;
+}
+.raise-sheet {
+  width: 100%; background: var(--card);
+  border-radius: 20px 20px 0 0;
+  padding: 20px 18px calc(20px + var(--safe-b));
+  border-top: 1px solid var(--border);
+}
+.raise-title { font-size: 18px; font-weight: 600; margin-bottom: 6px; }
+.raise-label { display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; }
+.raise-input {
+  width: 100%; font-size: 26px; font-weight: 600;
+  padding: 12px 14px; border-radius: 12px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text);
+}
+.raise-chip {
+  flex: 1; padding: 10px 0; border-radius: 12px;
+  background: var(--surface-2); border: 1px solid var(--border);
+  color: var(--text); font-size: 15px; font-weight: 550;
+}
+.raise-error { color: var(--danger, #ff6b6b); font-size: 13px; margin: 8px 0 0; }

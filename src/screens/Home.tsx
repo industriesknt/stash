@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { confirmPeriods, homeState, loadSettings, money, undoConfirm, type HomeRow, type Settings } from '../lib/api'
+import { confirmPeriods, confirmPeriodsRaised, homeState, loadSettings, money, undoConfirm, type HomeRow, type Settings } from '../lib/api'
 import { ArrowIcon, CheckIcon, GoalGlyph } from '../components/icons'
 
 const fmtDay = (d: string) => new Date(d + 'T00:00:00').toLocaleDateString('en-AU', { weekday: 'short', day: 'numeric', month: 'short' })
@@ -11,6 +11,10 @@ export default function Home() {
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
   const [undo, setUndo] = useState<{ ids: string[]; label: string } | null>(null)
+  const [raise, setRaise] = useState<HomeRow | null>(null)
+  const [raiseValue, setRaiseValue] = useState('')
+  const [raiseBusy, setRaiseBusy] = useState(false)
+  const [raiseError, setRaiseError] = useState('')
   const undoTimer = useRef<number | null>(null)
 
   const load = useCallback(async () => {
@@ -57,6 +61,49 @@ export default function Home() {
     if (undoTimer.current) window.clearTimeout(undoTimer.current)
     undoTimer.current = window.setTimeout(() => setUndo(null), 10000)
     await load()
+  }
+
+  // Tapping the amount opens the extra contribution sheet. The random amount is
+  // the floor: he can put more on top, never less.
+  function openRaise(r: HomeRow) {
+    if (navigator.vibrate) navigator.vibrate(8)
+    setRaise(r)
+    setRaiseValue(r.amount_cents != null ? (r.amount_cents / 100).toFixed(2) : '')
+    setRaiseError('')
+  }
+
+  async function confirmRaised() {
+    if (!raise || !raise.period_id) return
+    const cents = Math.round(Number(raiseValue) * 100)
+    if (!Number.isFinite(cents) || cents <= 0) {
+      setRaiseError('Enter an amount.')
+      return
+    }
+    if (raise.amount_cents != null && cents < raise.amount_cents) {
+      setRaiseError('That is less than the payment. Extra goes on top, not instead.')
+      return
+    }
+    setRaiseBusy(true)
+    setRaiseError('')
+    try {
+      const n = await confirmPeriodsRaised([raise.period_id], [cents])
+      if (n === 0) {
+        setRaiseError('That payment has already gone through.')
+        return
+      }
+      if (navigator.vibrate) navigator.vibrate([12, 40, 12])
+      const ids = [raise.period_id]
+      const label = `${raise.name} at ${money(cents, currency)}`
+      setRaise(null)
+      setUndo({ ids, label })
+      if (undoTimer.current) window.clearTimeout(undoTimer.current)
+      undoTimer.current = window.setTimeout(() => setUndo(null), 10000)
+      await load()
+    } catch (e) {
+      setRaiseError(e instanceof Error ? e.message : 'Could not confirm that.')
+    } finally {
+      setRaiseBusy(false)
+    }
   }
 
   async function doUndo() {
@@ -107,26 +154,44 @@ export default function Home() {
             const isDone = r.period_status === 'transferred'
             const on = selected.has(r.goal_id)
             return (
-              <button
+              <div
                 key={r.goal_id}
                 className={`goal-card${on ? ' selected' : ''}${isDone ? ' done' : ''}`}
-                onClick={() => isDue && toggle(r.goal_id)}
-                disabled={!isDue}
               >
-                <span className="goal-icon"><GoalGlyph name={r.icon} /></span>
-                <span className="goal-main">
-                  <span className="goal-name">{r.name}</span>
-                  <span className="goal-meta">
-                    {r.frequency === 'daily' ? 'Daily payment' : 'Weekly payment'}
-                    {!r.due_today && r.next_due ? ` · next ${fmtDay(r.next_due)}` : ''}
-                    {isDone ? ' · Transferred' : ''}
+                <button
+                  className="goal-select"
+                  onClick={() => isDue && toggle(r.goal_id)}
+                  disabled={!isDue}
+                >
+                  <span className="goal-icon"><GoalGlyph name={r.icon} /></span>
+                  <span className="goal-main">
+                    <span className="goal-name">{r.name}</span>
+                    <span className="goal-meta">
+                      {r.frequency === 'daily' ? 'Daily payment' : 'Weekly payment'}
+                      {!r.due_today && r.next_due ? ` · next ${fmtDay(r.next_due)}` : ''}
+                      {isDone ? ' · Transferred' : ''}
+                    </span>
                   </span>
-                </span>
-                {isDone
-                  ? <span className="checkbox on"><CheckIcon /></span>
-                  : <span className={`goal-amount${r.due_today ? '' : ' muted'}`}>{r.amount_cents != null ? money(r.amount_cents, currency) : '—'}</span>}
-                {isDue && <span className={`checkbox${on ? ' on' : ''}`}>{on && <CheckIcon />}</span>}
-              </button>
+                </button>
+                {isDone ? (
+                  <span className="checkbox on"><CheckIcon /></span>
+                ) : isDue ? (
+                  <button className="goal-amount-btn" onClick={() => openRaise(r)} aria-label={`Change the amount for ${r.name}`}>
+                    {r.amount_cents != null ? money(r.amount_cents, currency) : '—'}
+                  </button>
+                ) : (
+                  <span className="goal-amount muted">{r.amount_cents != null ? money(r.amount_cents, currency) : '—'}</span>
+                )}
+                {isDue && (
+                  <button
+                    className={`checkbox${on ? ' on' : ''}`}
+                    onClick={() => toggle(r.goal_id)}
+                    aria-label={on ? `Unselect ${r.name}` : `Select ${r.name}`}
+                  >
+                    {on && <CheckIcon />}
+                  </button>
+                )}
+              </div>
             )
           })}
 
@@ -142,6 +207,46 @@ export default function Home() {
             </>
           )}
         </>
+      )}
+
+      {raise && (
+        <div className="raise-scrim" onClick={() => setRaise(null)}>
+          <div className="raise-sheet" onClick={(e) => e.stopPropagation()}>
+            <div className="raise-title">{raise.name}</div>
+            <p className="muted" style={{ margin: '0 0 14px', fontSize: 14 }}>
+              Today's payment is {money(raise.amount_cents ?? 0, currency)}. Add more on top if you want to.
+            </p>
+            <div style={{ display: 'flex', gap: 8, marginBottom: 12 }}>
+              {[5, 10, 20].map((extra) => (
+                <button
+                  key={extra}
+                  className="raise-chip"
+                  onClick={() => {
+                    const base = raise.amount_cents ?? 0
+                    setRaiseValue(((base + extra * 100) / 100).toFixed(2))
+                    setRaiseError('')
+                  }}
+                >
+                  +${extra}
+                </button>
+              ))}
+            </div>
+            <label className="raise-label">Amount to transfer</label>
+            <input
+              className="raise-input"
+              inputMode="decimal"
+              value={raiseValue}
+              onChange={(e) => { setRaiseValue(e.target.value); setRaiseError('') }}
+            />
+            {raiseError && <p className="raise-error">{raiseError}</p>}
+            <button className="btn primary" style={{ marginTop: 14 }} disabled={raiseBusy} onClick={() => void confirmRaised()}>
+              {raiseBusy ? 'Confirming…' : `Confirm ${money(Math.round(Number(raiseValue || 0) * 100), currency)}`}
+            </button>
+            <button className="link muted" style={{ marginTop: 10, width: '100%' }} onClick={() => setRaise(null)}>
+              Cancel
+            </button>
+          </div>
+        </div>
       )}
 
       {undo && (

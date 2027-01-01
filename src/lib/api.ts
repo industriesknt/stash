@@ -72,6 +72,14 @@ export async function confirmPeriods(ids: string[]): Promise<number> {
   return (data as number) ?? 0
 }
 
+// Confirming with more on top: the drawn amount is the floor, and what he
+// actually transferred is what the reveal counts.
+export async function confirmPeriodsRaised(ids: string[], amounts: number[]): Promise<number> {
+  const { data, error } = await supabase.rpc('confirm_periods_raised', { p_period_ids: ids, p_amounts: amounts })
+  if (error) throw error
+  return (data as number) ?? 0
+}
+
 export async function undoConfirm(ids: string[]): Promise<number> {
   const { data, error } = await supabase.rpc('undo_confirm', { p_period_ids: ids })
   if (error) throw error

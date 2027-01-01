@@ -1,3 +1,10 @@
+## v0.1.8.0 - put more on a payment
+
+- The amount on a due payment is now tappable. Tap it and a sheet opens with today's payment and room to add more: +$5, +$10, +$20, or type any figure. Confirm and the higher amount is what goes through.
+- The random amount is the floor. Extra goes on top, never instead - the app says so plainly if the figure is lower than the payment.
+- The drawn amount stays on the record and what he actually transferred is stored beside it, so the reveal total is what he paid rather than what was suggested. Undo clears both, so an undone payment cannot be counted twice.
+- Everything else about payments is unchanged: the same slide to confirm for the standard amount, the same undo window, and a frequency, payment day or date change still redraws the waiting payment once, as before.
+- About copy: his edit applied. It now says only what stash. does, without the line about what it is not. The disclosure card further down the page is untouched.
 ## v0.1.7.2 - About says what it does, not what it does not
 
 - His edit: the About no longer lists what stash. is not. The "no budgets, no charts, no advice, not a bank" line is gone, so it reads only as what it does. The disclosure card further down the page is untouched.
