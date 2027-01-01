@@ -1,3 +1,7 @@
+## v0.1.9.4 - a date the reader half-saw
+
+- The reader reads 0 as O and 1 as l often enough that a date came back blank (a proof dated 03/01/2027 was read as 03/O1/2027 and thrown away). Inside a run of digits and slashes those letters are put back before the date is read. A date that is still not a real date stays blank.
+
 ## v0.1.9.3 - dates read day first
 
 - The date on a proof is now shown and typed dd/mm/yyyy, always. The phone's own date picker follows the device locale and was rendering 01/12/2026 as 12/01/2026, which reads as the wrong day to anyone in Australia. The field is plain text in his order and converted to the stored date on the way in.

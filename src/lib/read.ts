@@ -107,7 +107,18 @@ function iso(y: number, m: number, d: number): string | null {
   return `${y}-${String(m).padStart(2, '0')}-${String(d).padStart(2, '0')}`
 }
 
+// The reader reads 0 as O, 1 as l or I, 5 as S and 8 as B often enough that a
+// date comes back unreadable. Inside a run of digits and separators, put them
+// back before looking for a date. Whole words cannot match, so nothing else is
+// touched.
+function normaliseDigits(text: string): string {
+  return text.replace(/[0-9OoIl|SsBb]{4,}/g, (tok) =>
+    tok.replace(/[Oo]/g, '0').replace(/[Il|]/g, '1').replace(/S/g, '5').replace(/B/g, '8'),
+  )
+}
+
 function findDate(text: string): string | null {
+  text = normaliseDigits(text)
   const isoLike = text.match(/\b(20\d{2})[-/.](\d{1,2})[-/.](\d{1,2})\b/)
   if (isoLike) return iso(Number(isoLike[1]), Number(isoLike[2]), Number(isoLike[3]))
 
