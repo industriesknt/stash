@@ -56,6 +56,23 @@ export default function Settings() {
       </div>
 
       <div className="card" style={{ marginBottom: 14 }}>
+        <h2 style={{ fontSize: 17, fontWeight: 600, margin: '0 0 8px' }}>About stash.</h2>
+        <p style={{ margin: '0 0 10px', fontSize: 14, lineHeight: 1.45 }}>
+          stash. is blind savings. You pick a goal and a rhythm - daily or weekly - and a random
+          amount moves out of sight toward it. You do not watch it grow. You find out the total on
+          the date you set.
+        </p>
+        <p style={{ margin: '0 0 10px', fontSize: 14, lineHeight: 1.45 }}>
+          No budgets, no charts, no advice. It does not hold your money and it does not move it:
+          you make every transfer yourself and confirm it here, and the total is the sum of what
+          you confirmed, not a bank balance.
+        </p>
+        <p className="muted" style={{ margin: 0, fontSize: 14, lineHeight: 1.45 }}>
+          The point of blind is simple: if you can see the number, you spend the number.
+        </p>
+      </div>
+
+      <div className="card" style={{ marginBottom: 14 }}>
         <p className="muted" style={{ margin: '0 0 12px', fontSize: 13 }}>
           Reminders only appear while the app is open. Your phone's own notifications need a push
           service, which stash. does not have.

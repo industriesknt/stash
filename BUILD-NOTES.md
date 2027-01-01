@@ -1,3 +1,8 @@
+## v0.1.7.0 - an About that says what this is
+
+- Settings has an About at the top of the page: what stash. is for, in four short lines. Blind savings: a goal, a rhythm you set, a random amount moved out of sight, and the total revealed on the date you chose.
+- It says plainly what it is not: no budgets, no charts, no advice, it does not hold or move your money, and the total is the sum of what you confirmed rather than a bank balance.
+- Nothing else changed.
 ## v0.1.6.0 - changing the schedule redraws the current payment
 
 - Changing a goal's frequency, payment day, start date or finish date now redraws the payment waiting on Home, once, at the moment of the change. Previously the card kept the amount that had been drawn for the old schedule and simply relabelled it, so a weekly goal could show the amount drawn as a daily one.
