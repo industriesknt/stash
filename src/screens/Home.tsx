@@ -183,13 +183,9 @@ export default function Home() {
                   <span className="goal-amount muted">{r.amount_cents != null ? money(r.amount_cents, currency) : '—'}</span>
                 )}
                 {isDue && (
-                  <button
-                    className={`checkbox${on ? ' on' : ''}`}
-                    onClick={() => toggle(r.goal_id)}
-                    aria-label={on ? `Unselect ${r.name}` : `Select ${r.name}`}
-                  >
+                  <span className={`checkbox${on ? ' on' : ''}`} aria-hidden="true">
                     {on && <CheckIcon />}
-                  </button>
+                  </span>
                 )}
               </div>
             )
