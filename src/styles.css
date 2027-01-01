@@ -53,7 +53,7 @@ input:focus, select:focus { outline: none; border-color: var(--border-selected);
 
 /* goal cards */
 .goal-card {
-  display: flex; align-items: center; gap: 12px;
+  display: flex; align-items: center; gap: 10px;
   background: var(--card); border: 1px solid var(--border); border-radius: var(--radius);
   padding: 14px; margin-bottom: 12px; width: 100%; text-align: left;
   transition: background 160ms ease, border-color 160ms ease, transform 120ms ease;
@@ -124,7 +124,7 @@ input:focus, select:focus { outline: none; border-color: var(--border-selected);
 .goal-amount-btn {
   font-size: 15px; font-weight: 600; color: var(--amount);
   background: var(--surface-2);
-  border-radius: 9px; padding: 5px 9px; flex: none;
+  border-radius: 9px; padding: 5px 8px; flex: none;
   letter-spacing: -0.2px;
 }
 .goal-amount-btn:active { transform: scale(0.97); }
