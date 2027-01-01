@@ -1,3 +1,6 @@
+## v0.1.8.1 - the name stays readable
+
+- The tappable amount was squeezing the goal name ("Annual sa..."). It is a smaller chip now and the tick beside it is an indicator again rather than a second button, so the name has its room back. Tapping the row still selects the payment, tapping the amount still opens the raise sheet.
 ## v0.1.8.0 - put more on a payment
 
 - The amount on a due payment is now tappable. Tap it and a sheet opens with today's payment and room to add more: +$5, +$10, +$20, or type any figure. Confirm and the higher amount is what goes through.
