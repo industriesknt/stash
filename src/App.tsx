@@ -16,6 +16,9 @@ export default function App() {
   const [session, setSession] = useState<Session | null>(null)
   const [ready, setReady] = useState(false)
   const [needsOnboarding, setNeedsOnboarding] = useState(false)
+  // A password-recovery link arrives with a temporary session: the app must ask
+  // for a new password before showing anything else.
+  const [recovering, setRecovering] = useState(false)
 
   useEffect(() => {
     void supabase.auth.getSession().then(({ data }) => {
@@ -25,11 +28,15 @@ export default function App() {
         void loadSettings().then((s) => setNeedsOnboarding(!s?.onboarded)).catch(() => setNeedsOnboarding(false))
       }
     })
-    const { data } = supabase.auth.onAuthStateChange((_e, s) => setSession(s))
+    const { data } = supabase.auth.onAuthStateChange((event, s) => {
+      if (event === 'PASSWORD_RECOVERY') setRecovering(true)
+      setSession(s)
+    })
     return () => data.subscription.unsubscribe()
   }, [])
 
   if (!ready) return <div className="screen" />
+  if (recovering) return <SignIn initialMode="newpassword" onDone={() => setRecovering(false)} />
   if (!session) return <SignIn />
   if (needsOnboarding) return <Onboarding onDone={() => setNeedsOnboarding(false)} />
 

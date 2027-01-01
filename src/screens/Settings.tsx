@@ -62,8 +62,11 @@ export default function Settings() {
           amount moves out of sight toward it. You do not watch it grow. You find out the total on
           the date you set.
         </p>
-        <p className="muted" style={{ margin: 0, fontSize: 14, lineHeight: 1.45 }}>
+        <p className="muted" style={{ margin: '0 0 10px', fontSize: 14, lineHeight: 1.45 }}>
           The point of blind is simple: if you can see the number, you spend the number.
+        </p>
+        <p className="muted" style={{ margin: 0, fontSize: 14, lineHeight: 1.45 }}>
+          Your goals are yours. Only you can see them.
         </p>
       </div>
 

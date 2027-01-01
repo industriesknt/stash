@@ -1,3 +1,10 @@
+## v0.2.0.0 - accounts of your own
+
+- stash. now has its own sign-up: "Create an account" on the sign-in screen, email and password, straight in.
+- A forgotten password has a way back: "Forgot password" emails a link, and the link opens a screen to set a new one.
+- Signing up for stash. creates a stash account only. It used to be that every account on this backend became a KNT member; that trigger is gone, and the KNT app now creates its members through its own add-member action. His account and any existing members are untouched.
+- About says one more thing, because there are other people in the app now: "Your goals are yours. Only you can see them."
+
 ## v0.1.9.8 - the words match the one way in
 
 - The proof sheet's line said "Snap the transaction", which described the button that is no longer there. It now says "Upload a screenshot of the transaction from your bank app - the amount and the date are enough."
