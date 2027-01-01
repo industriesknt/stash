@@ -46,6 +46,10 @@ function proofMismatch(read: { amount: string; date: string }, expected: number 
   if (!iso) {
     return 'That date needs to be dd/mm/yyyy.'
   }
+  const days = (Date.now() - new Date(iso + 'T00:00:00').getTime()) / 86400000
+  if (days < -1) {
+    return 'That date is in the future.'
+  }
   if (!proofIsRecent(iso)) {
     return 'That transfer is more than a week old.'
   }

@@ -1,3 +1,7 @@
+## v0.1.9.5 - say which way the date is wrong
+
+- A proof dated in the future now says so ("That date is in the future.") instead of being called old. Same recency rule, clearer words.
+
 ## v0.1.9.4 - a date the reader half-saw
 
 - The reader reads 0 as O and 1 as l often enough that a date came back blank (a proof dated 03/01/2027 was read as 03/O1/2027 and thrown away). Inside a run of digits and slashes those letters are put back before the date is read. A date that is still not a real date stays blank.
