@@ -1,3 +1,7 @@
+## v0.1.8.2 - the name never clips
+
+- Goal names now wrap to a second line instead of being cut off ("Annual savi..."). The row got 8px of padding back too. Long names stay readable next to the tappable amount.
+
 ## v0.1.8.1 - the name stays readable
 
 - The tappable amount was squeezing the goal name ("Annual sa..."). It is a smaller chip now and the tick beside it is an indicator again rather than a second button, so the name has its room back. Tapping the row still selects the payment, tapping the amount still opens the raise sheet.
