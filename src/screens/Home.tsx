@@ -361,18 +361,35 @@ export default function Home() {
             <p className="muted" style={{ margin: '0 0 14px', fontSize: 14 }}>
               Every so often stash. asks for proof. Snap the transaction in your bank app's history - the amount and the date are enough.
             </p>
-            <label className="proof-drop">
-              <input
-                type="file"
-                accept="image/*"
-                capture="environment"
-                style={{ display: 'none' }}
-                onChange={(e) => void onProofPhoto(e.target.files?.[0] ?? null)}
-              />
-              {proofPreview
-                ? <img src={proofPreview} alt="The proof you picked" className="proof-thumb" />
-                : <span>{proofPhoto ? 'Reading…' : 'Take a photo'}</span>}
-            </label>
+            {proofPreview ? (
+              <div className="proof-drop">
+                <img src={proofPreview} alt="The proof you picked" className="proof-thumb" />
+              </div>
+            ) : (
+              <div className="proof-actions">
+                <label className="proof-btn">
+                  <input
+                    type="file"
+                    accept="image/*"
+                    capture="environment"
+                    style={{ display: 'none' }}
+                    onChange={(e) => void onProofPhoto(e.target.files?.[0] ?? null)}
+                  />
+                  Take a photo
+                </label>
+                <label className="proof-btn">
+                  {/* no capture: this opens the photo library, which is where a
+                      bank screenshot already is */}
+                  <input
+                    type="file"
+                    accept="image/*"
+                    style={{ display: 'none' }}
+                    onChange={(e) => void onProofPhoto(e.target.files?.[0] ?? null)}
+                  />
+                  Upload a photo
+                </label>
+              </div>
+            )}
             {proofReading && <p className="muted" style={{ fontSize: 13 }}>Reading the amount and date…</p>}
             {proofRead && (
               <>

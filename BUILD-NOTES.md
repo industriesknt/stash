@@ -1,3 +1,8 @@
+## v0.1.9.6 - upload a photo, not just take one
+
+- The proof sheet now offers both: "Take a photo" opens the camera, "Upload a photo" opens the photo library - which is where a bank screenshot already is. Same read, same confirm, either way.
+- The chosen picture stays on the sheet so he can see what he is proving with.
+
 ## v0.1.9.5 - say which way the date is wrong
 
 - A proof dated in the future now says so ("That date is in the future.") instead of being called old. Same recency rule, clearer words.

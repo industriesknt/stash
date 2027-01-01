@@ -169,3 +169,10 @@ input:focus, select:focus { outline: none; border-color: var(--border-selected);
   color: var(--muted); font-size: 14px; margin-bottom: 14px; overflow: hidden;
 }
 .proof-thumb { width: 100%; max-height: 180px; object-fit: contain; display: block; }
+.proof-actions { display: flex; gap: 10px; margin-bottom: 14px; }
+.proof-btn {
+  flex: 1; text-align: center; padding: 13px 8px;
+  border-radius: 12px; background: var(--surface-2);
+  border: 1px solid var(--border); color: var(--text);
+  font-size: 14px; font-weight: 550;
+}
