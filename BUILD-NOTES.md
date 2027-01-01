@@ -1,3 +1,7 @@
+## v0.2.0.1 - the label caught up
+
+- The version label inside the app had been showing 0.1.9.1 since that build, while the builds after it shipped their changes - the label file was not being bumped, so every later version was published under an old number. It is bumped properly from here and the label now reads 0.2.0.1. Nothing else changed in this build.
+
 ## v0.2.0.0 - accounts of your own
 
 - stash. now has its own sign-up: "Create an account" on the sign-in screen, email and password, straight in.
