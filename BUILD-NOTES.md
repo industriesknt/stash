@@ -1,3 +1,9 @@
+## v0.1.6.0 - changing the schedule redraws the current payment
+
+- Changing a goal's frequency, payment day, start date or finish date now redraws the payment waiting on Home, once, at the moment of the change. Previously the card kept the amount that had been drawn for the old schedule and simply relabelled it, so a weekly goal could show the amount drawn as a daily one.
+- What counts as structural: frequency, payment day, start date, finish date. Changing only the minimum or maximum amount keeps the old behaviour and applies from the next payment, because that is a range tweak and the brief protects the current amount from it.
+- Confirmed and missed payments are history and are never touched. Only an unconfirmed payment is redrawn, and it was never money.
+- Enforced in the database, not the interface: a trigger on the goal row drops the open payment on a structural change, so the next read draws one that matches the new schedule. The app cannot forget to do it.
 ## v0.1.5.0 - onboarding
 
 - Three short steps before the app is used: set a goal, transfer a random amount, discover the total on the reveal date. Then the disclosures the brief asks for - stash. does not hold or move money, every transfer is one he makes and confirms himself, totals are what he confirmed rather than a bank balance, and random amounts make the target an expected outcome.
